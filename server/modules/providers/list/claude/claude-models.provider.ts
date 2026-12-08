@@ -138,6 +138,37 @@ const CLAUDE_PINNED_MODEL_OPTIONS: ProviderModelOption[] = [
 
 export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
   OPTIONS: [
+    // ── 张凯的自定义端点（智谱 anthropic 兼容）实测可用模型，热切换用 ──
+    {
+      value: 'glm-5.4',
+      label: 'GLM-5.4（最新旗舰）',
+      description: '智谱 2026-12 最新旗舰。',
+    },
+    {
+      value: 'glm-5.3',
+      label: 'GLM-5.3（主力）',
+      description: '日常主力，当前默认。',
+    },
+    {
+      value: 'glm-5.3-flash',
+      label: 'GLM-5.3 Flash（快）',
+      description: '轻快，适合日常短对话。',
+    },
+    {
+      value: 'glm-5.3-flashx',
+      label: 'GLM-5.3 FlashX',
+      description: '超快档。',
+    },
+    {
+      value: 'glm-5.2',
+      label: 'GLM-5.2',
+      description: '上一代旗舰。',
+    },
+    {
+      value: 'glm-5-turbo',
+      label: 'GLM-5 Turbo（省钱）',
+      description: '便宜量大。',
+    },
     {
       value: 'default',
       label: 'Default (recommended)',
