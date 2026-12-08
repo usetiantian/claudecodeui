@@ -140,6 +140,16 @@ export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
   OPTIONS: [
     // ── 张凯的自定义端点（智谱 anthropic 兼容）实测可用模型，热切换用 ──
     {
+      value: 'deepseek-v4-pro',
+      label: 'DeepSeek V4-Pro（最强推理）',
+      description: '自动路由到 DeepSeek 官方端点。1M 上下文。',
+    },
+    {
+      value: 'deepseek-flash',
+      label: 'DeepSeek V4.1-Flash（快+视觉）',
+      description: '自动路由到 DeepSeek 官方端点。1M 上下文、支持图片。',
+    },
+    {
       value: 'glm-5.4',
       label: 'GLM-5.4（最新旗舰）',
       description: '智谱 2026-12 最新旗舰。',
