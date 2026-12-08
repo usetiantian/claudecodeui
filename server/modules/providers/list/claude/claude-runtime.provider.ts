@@ -437,19 +437,27 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
   sdkOptions.disallowedTools = settings.disallowedTools || [];
 
   sdkOptions.model = options.model || CLAUDE_PREDEFINED_MODELS.DEFAULT;
-  // 张凯定制：deepseek* 模型自动路由到 DeepSeek 官方 anthropic 端点（key 存 data/deepseek.key，不进 git）
-  if (typeof sdkOptions.model === 'string' && sdkOptions.model.startsWith('deepseek')) {
-    try {
-      const dsKey = readFileSync(path.join(process.cwd(), 'data', 'deepseek.key'), 'utf8').trim();
-      if (dsKey) {
-        sdkOptions.env = {
-          ...sdkOptions.env,
-          ANTHROPIC_BASE_URL: 'https://api.deepseek.com/anthropic',
-          ANTHROPIC_AUTH_TOKEN: dsKey,
-          ANTHROPIC_MODEL: sdkOptions.model,
-        };
-      }
-    } catch { /* key 文件缺失 → 沿用默认端点，deepseek 模型名会由默认端点报错提示 */ }
+  // 张凯定制：按模型前缀自动路由到各家官方 anthropic 端点（key 存 data/*.key，不进 git）
+  const MODEL_ROUTES: Array<{ prefix: string; base: string; keyFile: string }> = [
+    { prefix: 'deepseek', base: 'https://api.deepseek.com/anthropic', keyFile: 'deepseek.key' },
+    { prefix: 'MiniMax', base: 'https://api.minimax.cn/anthropic', keyFile: 'minimax.key' },
+  ];
+  if (typeof sdkOptions.model === 'string') {
+    for (const route of MODEL_ROUTES) {
+      if (!sdkOptions.model.startsWith(route.prefix)) continue;
+      try {
+        const key = readFileSync(path.join(process.cwd(), 'data', route.keyFile), 'utf8').trim();
+        if (key) {
+          sdkOptions.env = {
+            ...sdkOptions.env,
+            ANTHROPIC_BASE_URL: route.base,
+            ANTHROPIC_AUTH_TOKEN: key,
+            ANTHROPIC_MODEL: sdkOptions.model,
+          };
+        }
+      } catch { /* key 缺失 → 沿用默认端点 */ }
+      break;
+    }
   }
 
   applyClaudeEffort(sdkOptions, resolveClaudeEffort(

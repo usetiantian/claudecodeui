@@ -140,6 +140,11 @@ export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
   OPTIONS: [
     // ── 张凯的自定义端点（智谱 anthropic 兼容）实测可用模型，热切换用 ──
     {
+      value: 'MiniMax-M3.1-Flash[1m]',
+      label: 'MiniMax M3.1-Flash（省钱档）',
+      description: '自动路由 MiniMax 官方端点。$0.15/$0.6 每百万，1M 上下文。',
+    },
+    {
       value: 'deepseek-v4-pro',
       label: 'DeepSeek V4-Pro（最强推理）',
       description: '自动路由到 DeepSeek 官方端点。1M 上下文。',
