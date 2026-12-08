@@ -180,7 +180,7 @@ const getSavedLanguage = (): string => {
   if (saved && languages.some(lang => lang.value === saved)) {
     return saved;
   }
-  return 'en';
+  return 'zh-CN'; // 张凯定制：默认中文（英文界面会触发浏览器翻译，翻译插件会改 DOM 导致 React 崩溃 removeChild）
 };
 
 // Initialize i18next
