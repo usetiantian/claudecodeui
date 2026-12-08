@@ -859,6 +859,15 @@ async function createDesktopWindow() {
   desktopWindow.createTray();
   desktopWindow.configurePermissions();
   await desktopWindow.createWindow();
+
+  // 张凯定制：dev 模式启动直达本地聊天界面，跳过 launcher（DSH 式开箱即聊）
+  if (process.env.ELECTRON_DEV_URL) {
+    try {
+      await openLocalInDesktop();
+    } catch (error) {
+      void showError('Could not auto-open local UI', error);
+    }
+  }
 }
 
 function registerSingleInstance() {
