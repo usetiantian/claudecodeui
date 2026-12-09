@@ -100,7 +100,9 @@ test('the question carries the aside label', () => {
 test('while running with no answer yet, the answer shimmers with the pending text', () => {
   const { container } = renderRows([question('running'), answer('running', '')]);
 
-  const pending = screen.getByText('Answering on the side');
+  // The row renders the pending text twice on purpose: an invisible copy for
+  // screen readers and the visible shimmering one. Query the visible one.
+  const pending = screen.getAllByText('Answering on the side').find((node) => !node.className.includes('invisible'))!;
   assert.ok(pending.closest('.animate-shimmer') ?? container.querySelector('.animate-shimmer'), 'drawn with the shared Shimmer');
   assert.ok(container.querySelector('.animate-shimmer')?.textContent?.includes('Answering on the side'));
 });
@@ -108,7 +110,7 @@ test('while running with no answer yet, the answer shimmers with the pending tex
 test('once answer text has arrived, the pending shimmer is gone', () => {
   renderRows([question('running'), answer('running', 'It skips')]);
 
-  assert.ok(screen.queryByText('Answering on the side') === null, 'no pending shimmer once text has arrived');
+  assert.ok(screen.queryAllByText('Answering on the side').every((node) => node.className.includes('invisible')), 'no pending shimmer once text has arrived');
   assert.ok(screen.getByText(/It skips/));
 });
 

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,21 @@ function getElectronVersion() {
       throw new Error('Could not resolve an exact Electron version for desktop packaging.');
     }
   }
+}
+
+function run(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      stdio: 'inherit',
+      // No shell: the Node path contains spaces and cmd would split it.
+      ...options,
+    });
+    child.once('error', reject);
+    child.once('exit', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`${command} ${args.join(' ')} exited with code ${code}`));
+    });
+  });
 }
 
 async function pathExists(filePath) {
@@ -137,6 +153,10 @@ function buildDesktopPackageJson(copiedOptionalDependencies, serverDependencies)
       extraMetadata: {
         main: 'electron/main.js',
       },
+      // Native modules are prepared for Electron already (see the
+      // better-sqlite3 rebuild above); letting electron-builder run node-gyp
+      // over everything would demand a Spectre-mitigated toolchain.
+      npmRebuild: false,
       files: [
         'electron/**',
         'public/**',
@@ -181,6 +201,37 @@ for (const name of await collectRuntimeDependencies(SERVER_RUNTIME_ROOTS)) {
     readFileSync(path.join(rootDir, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'),
   );
   serverDependencies[name] = installed.version;
+}
+
+// 只有 better-sqlite3 需要为 Electron 重编：它是 V8 ABI 模块，Node 24 编的
+// 二进制在 Electron（内置 Node 22）里加载不了。bcrypt / node-pty 是
+// prebuildify（N-API），跨 Node/Electron 通用，用现成预编译即可 —— 让
+// electron-builder 整体 npmRebuild 会去编 node-pty，而它要 Spectre 缓解库，
+// 平白多一个 VS 组件依赖。
+const betterSqliteDir = path.join(stageDir, 'node_modules', 'better-sqlite3');
+const nodeGyp = path.join(
+  rootDir,
+  'node_modules',
+  '@electron',
+  'rebuild',
+  'node_modules',
+  'node-gyp',
+  'bin',
+  'node-gyp.js',
+);
+if (await pathExists(betterSqliteDir)) {
+  await run(
+    process.execPath,
+    [
+      nodeGyp,
+      'rebuild',
+      '--runtime=electron',
+      `--target=${getElectronVersion()}`,
+      '--arch=x64',
+      '--dist-url=https://electronjs.org/headers',
+    ],
+    { cwd: betterSqliteDir },
+  );
 }
 
 const copiedOptionalDependencies = {};

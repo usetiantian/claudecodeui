@@ -69,6 +69,7 @@
     "appId": "com.zhangkai.ccdesktop",
     "productName": "CC桌面端",
     "asar": false,
+    "npmRebuild": false,
     "artifactName": "CC桌面端-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release/desktop"
