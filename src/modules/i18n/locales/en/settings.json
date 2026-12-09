@@ -698,7 +698,7 @@
       "description": "Schedule workspace prompts, review run history, and manage recurring local tasks.",
       "install": "Install"
     },
-    "prismCloudCLI": {
+    "prismCC 桌面端": {
       "name": "PRISM Session Insights",
       "badge": "unofficial",
       "description": "Session intelligence for Claude Code, inside the local build. See why your sessions are burning tokens without leaving the browser.",
@@ -939,7 +939,7 @@
     "tagline": "Open-source AI coding assistant interface",
     "starOnGitHub": "Star on GitHub",
     "docs": "Docs",
-    "hostedTitle": "CloudCLI Hosted (upstream feature, disabled here)",
+    "hostedTitle": "CC 桌面端 Hosted (upstream feature, disabled here)",
     "hostedDescription": "Team collaboration, shared MCP configs, settings sync across environments, and managed infrastructure.",
     "learnMore": "Learn more",
     "proFeaturesTitle": "Pro Features (upstream feature, disabled here)",

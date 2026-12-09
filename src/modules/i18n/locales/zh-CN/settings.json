@@ -695,7 +695,7 @@
       "description": "安排工作区提示、查看运行历史并管理定期本地任务。",
       "install": "安装"
     },
-    "prismCloudCLI": {
+    "prismCC 桌面端": {
       "name": "PRISM 会话分析",
       "badge": "非官方",
       "description": "本机私有版内的 Claude Code 会话智能分析。无需离开浏览器即可了解会话为何消耗大量 Token。",

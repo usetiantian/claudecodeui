@@ -471,7 +471,7 @@
       "versionUnavailable": "버전을 읽을 수 없습니다",
       "updateAvailable": "업데이트 가능: v{{version}}",
       "upToDate": "최신 버전",
-      "bundled": "CloudCLI에 포함되어 있으며 CloudCLI와 함께 업데이트됩니다.",
+      "bundled": "CC 桌面端에 포함되어 있으며 CC 桌面端와 함께 업데이트됩니다.",
       "platform": "호스팅 플랫폼에서 관리합니다.",
       "updateTo": "v{{version}}(으)로 업데이트",
       "runUpdater": "업데이트 실행",
@@ -643,7 +643,7 @@
     },
     "managed": {
       "badge": "관리됨",
-      "hint": "CloudCLI가 관리합니다."
+      "hint": "CC 桌面端가 관리합니다."
     },
     "help": {
       "title": "Codex MCP 정보",
@@ -675,7 +675,7 @@
     "docs": "문서",
     "sections": {
       "officialTitle": "공식 플러그인",
-      "officialDescription": "CloudCLI 팀이 관리하며 바로 설치할 수 있습니다.",
+      "officialDescription": "CC 桌面端 팀이 관리하며 바로 설치할 수 있습니다.",
       "unofficialTitle": "기타 플러그인",
       "unofficialDescription": "다른 사용자가 만든 비공식 플러그인과 통합입니다. 설치 전에 소스 코드를 검토하세요."
     },
@@ -688,7 +688,7 @@
     "terminalPlugin": {
       "name": "터미널",
       "badge": "공식",
-      "description": "CloudCLI에서 셸을 사용할 수 있는 통합 웹 터미널입니다.",
+      "description": "CC 桌面端에서 셸을 사용할 수 있는 통합 웹 터미널입니다.",
       "install": "설치"
     },
     "scheduledPromptPlugin": {
@@ -697,10 +697,10 @@
       "description": "워크스페이스 프롬프트를 예약하고, 실행 기록을 확인하고, 반복되는 로컬 작업을 관리합니다.",
       "install": "설치"
     },
-    "prismCloudCLI": {
-      "name": "PRISM CloudCLI",
+    "prismCC 桌面端": {
+      "name": "PRISM CC 桌面端",
       "badge": "비공식",
-      "description": "CloudCLI 안에서 제공되는 Claude Code용 세션 인텔리전스입니다. 브라우저를 벗어나지 않고도 세션에서 토큰이 왜 소모되는지 확인하세요.",
+      "description": "CC 桌面端 안에서 제공되는 Claude Code용 세션 인텔리전스입니다. 브라우저를 벗어나지 않고도 세션에서 토큰이 왜 소모되는지 확인하세요.",
       "install": "설치"
     },
     "sessionManagerPlugin": {
@@ -916,7 +916,7 @@
   "mcpTeamCard": {
     "title": "팀 MCP 설정",
     "description": "팀 전체에서 MCP 서버 설정을 공유하고 자동으로 동기화합니다.",
-    "proLink": "CloudCLI Pro에서 이용 가능"
+    "proLink": "CC 桌面端 Pro에서 이용 가능"
   },
   "mcpServersAddErrors": {
     "loadFailedProvider": "{{provider}} MCP 서버를 불러오지 못했습니다.",
@@ -933,15 +933,15 @@
     "tagline": "오픈 소스 AI 코딩 어시스턴트 인터페이스",
     "starOnGitHub": "GitHub에서 스타 누르기",
     "docs": "문서",
-    "hostedTitle": "CloudCLI Hosted 써 보기",
+    "hostedTitle": "CC 桌面端 Hosted 써 보기",
     "hostedDescription": "팀 협업, MCP 설정 공유, 환경 간 설정 동기화, 관리형 인프라를 이용하세요.",
     "learnMore": "자세히 보기",
-    "proFeaturesTitle": "CloudCLI Pro 기능",
+    "proFeaturesTitle": "CC 桌面端 Pro 기능",
     "syncSettingsTitle": "설정 동기화",
     "syncSettingsDescription": "모든 환경에서 사용자 설정, MCP 설정, 테마를 동기화합니다.",
     "teamManagementTitle": "팀 관리",
     "teamManagementDescription": "여러 사용자, 역할별 접근 권한, 팀 프로젝트 공유를 지원합니다.",
     "licensed": "AGPL-3.0 라이선스 적용",
-    "proCta": "CloudCLI Pro에서 이용 가능"
+    "proCta": "CC 桌面端 Pro에서 이용 가능"
   }
 }

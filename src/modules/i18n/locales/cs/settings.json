@@ -435,7 +435,7 @@
       "versionUnavailable": "Verzi se nepodařilo zjistit",
       "updateAvailable": "K dispozici je aktualizace: v{{version}}",
       "upToDate": "Aktuální",
-      "bundled": "Dodává se s CloudCLI a aktualizuje se spolu s ním.",
+      "bundled": "Dodává se s CC 桌面端 a aktualizuje se spolu s ním.",
       "platform": "Spravováno hostingovou platformou.",
       "updateTo": "Aktualizovat na v{{version}}",
       "runUpdater": "Spustit aktualizaci",
@@ -601,7 +601,7 @@
     },
     "managed": {
       "badge": "Spravováno",
-      "hint": "Spravuje CloudCLI."
+      "hint": "Spravuje CC 桌面端."
     },
     "help": {
       "title": "O MCP pro Codex",
@@ -633,7 +633,7 @@
     "docs": "Dokumentace",
     "sections": {
       "officialTitle": "Oficiální pluginy",
-      "officialDescription": "Spravuje je tým CloudCLI a jsou připravené k přímé instalaci.",
+      "officialDescription": "Spravuje je tým CC 桌面端 a jsou připravené k přímé instalaci.",
       "unofficialTitle": "Další pluginy",
       "unofficialDescription": "Neoficiální pluginy a integrace od jiných uživatelů. Před instalací zkontrolujte zdrojový kód."
     },
@@ -655,10 +655,10 @@
       "description": "Plánujte prompty v pracovním prostoru, procházejte historii běhů a spravujte opakované lokální úkoly.",
       "install": "Instalovat"
     },
-    "prismCloudCLI": {
-      "name": "PRISM CloudCLI",
+    "prismCC 桌面端": {
+      "name": "PRISM CC 桌面端",
       "badge": "neoficiální",
-      "description": "Analýza relací Claude Code přímo v CloudCLI. Zjistěte, proč vaše relace spalují tokeny, aniž byste opustili prohlížeč.",
+      "description": "Analýza relací Claude Code přímo v CC 桌面端. Zjistěte, proč vaše relace spalují tokeny, aniž byste opustili prohlížeč.",
       "install": "Instalovat"
     },
     "sessionManagerPlugin": {
@@ -872,7 +872,7 @@
   "mcpTeamCard": {
     "title": "Týmové konfigurace MCP",
     "description": "Sdílejte konfigurace MCP serverů v rámci týmu. Všichni budou mít vše automaticky synchronizované.",
-    "proLink": "K dispozici v CloudCLI Pro"
+    "proLink": "K dispozici v CC 桌面端 Pro"
   },
   "mcpServersAddErrors": {
     "loadFailedProvider": "Nepodařilo se načíst MCP servery pro {{provider}}",
@@ -889,15 +889,15 @@
     "tagline": "Open-source rozhraní pro AI asistenty programování",
     "starOnGitHub": "Dát hvězdičku na GitHubu",
     "docs": "Dokumentace",
-    "hostedTitle": "Vyzkoušejte CloudCLI Hosted",
+    "hostedTitle": "Vyzkoušejte CC 桌面端 Hosted",
     "hostedDescription": "Týmová spolupráce, sdílené konfigurace MCP, synchronizace nastavení napříč prostředími a spravovaná infrastruktura.",
     "learnMore": "Další informace",
-    "proFeaturesTitle": "Funkce CloudCLI Pro",
+    "proFeaturesTitle": "Funkce CC 桌面端 Pro",
     "syncSettingsTitle": "Synchronizace nastavení",
     "syncSettingsDescription": "Mějte předvolby, konfigurace MCP a motiv synchronizované ve všech svých prostředích.",
     "teamManagementTitle": "Správa týmu",
     "teamManagementDescription": "Více uživatelů, přístup podle rolí a sdílené projekty pro váš tým.",
     "licensed": "Šířeno pod licencí AGPL-3.0",
-    "proCta": "K dispozici v CloudCLI Pro"
+    "proCta": "K dispozici v CC 桌面端 Pro"
   }
 }

@@ -20,7 +20,7 @@
     "runClaudeCli": "Führ Claude CLI in einem Projektverzeichnis aus, um zu beginnen"
   },
   "app": {
-    "title": "CloudCLI",
+    "title": "CC 桌面端",
     "subtitle": "KI-Programmierassistent-Oberfläche"
   },
   "sessions": {

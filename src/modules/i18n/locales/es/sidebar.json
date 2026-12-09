@@ -20,7 +20,7 @@
     "runClaudeCli": "Ejecuta Claude CLI en el directorio de un proyecto para empezar"
   },
   "app": {
-    "title": "CloudCLI",
+    "title": "CC 桌面端",
     "subtitle": "Interfaz de asistente de programación con IA"
   },
   "sessions": {

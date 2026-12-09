@@ -468,7 +468,7 @@
       "versionUnavailable": "Sürüm okunamadı",
       "updateAvailable": "Güncelleme var: v{{version}}",
       "upToDate": "Güncel",
-      "bundled": "CloudCLI ile birlikte gelir ve onunla birlikte güncellenir.",
+      "bundled": "CC 桌面端 ile birlikte gelir ve onunla birlikte güncellenir.",
       "platform": "Barındırma platformu tarafından yönetilir.",
       "updateTo": "v{{version}} sürümüne güncelle",
       "runUpdater": "Güncelleyiciyi çalıştır",
@@ -641,7 +641,7 @@
     },
     "managed": {
       "badge": "Yönetilen",
-      "hint": "CloudCLI tarafından yönetiliyor."
+      "hint": "CC 桌面端 tarafından yönetiliyor."
     },
     "help": {
       "title": "Codex MCP Hakkında",
@@ -673,7 +673,7 @@
     "docs": "Dokümanlar",
     "sections": {
       "officialTitle": "Resmî Eklentiler",
-      "officialDescription": "CloudCLI ekibi tarafından geliştirilir, doğrudan kurulmaya hazırdır.",
+      "officialDescription": "CC 桌面端 ekibi tarafından geliştirilir, doğrudan kurulmaya hazırdır.",
       "unofficialTitle": "Diğer Eklentiler",
       "unofficialDescription": "Diğer kullanıcıların resmî olmayan eklenti ve entegrasyonları. Kurmadan önce kaynak kodunu inceleyin."
     },
@@ -695,10 +695,10 @@
       "description": "Çalışma alanı istemlerini zamanlayın, çalışma geçmişini inceleyin ve yinelenen yerel görevleri yönetin.",
       "install": "Kur"
     },
-    "prismCloudCLI": {
-      "name": "PRISM CloudCLI",
+    "prismCC 桌面端": {
+      "name": "PRISM CC 桌面端",
       "badge": "resmî değil",
-      "description": "CloudCLI içinde Claude Code için oturum analizi. Oturumlarınızın neden çok token harcadığını tarayıcıdan çıkmadan görün.",
+      "description": "CC 桌面端 içinde Claude Code için oturum analizi. Oturumlarınızın neden çok token harcadığını tarayıcıdan çıkmadan görün.",
       "install": "Kur"
     },
     "sessionManagerPlugin": {
@@ -919,7 +919,7 @@
   "mcpTeamCard": {
     "title": "Ekip MCP Ayarları",
     "description": "MCP sunucu ayarlarını ekibinizle paylaşın. Herkes otomatik olarak eşitlenir.",
-    "proLink": "CloudCLI Pro ile kullanılabilir"
+    "proLink": "CC 桌面端 Pro ile kullanılabilir"
   },
   "mcpServersAddErrors": {
     "loadFailedProvider": "{{provider}} MCP sunucuları yüklenemedi",
@@ -936,15 +936,15 @@
     "tagline": "Açık kaynaklı yapay zekâ kodlama asistanı arayüzü",
     "starOnGitHub": "GitHub'da yıldız ver",
     "docs": "Belgeler",
-    "hostedTitle": "CloudCLI Hosted'ı deneyin",
+    "hostedTitle": "CC 桌面端 Hosted'ı deneyin",
     "hostedDescription": "Ekip çalışması, paylaşılan MCP ayarları, ortamlar arası ayar eşitleme ve yönetilen altyapı.",
     "learnMore": "Daha fazla bilgi",
-    "proFeaturesTitle": "CloudCLI Pro Özellikleri",
+    "proFeaturesTitle": "CC 桌面端 Pro Özellikleri",
     "syncSettingsTitle": "Ayar Eşitleme",
     "syncSettingsDescription": "Tercihlerinizi, MCP ayarlarınızı ve temanızı tüm ortamlarınızda eşit tutun.",
     "teamManagementTitle": "Ekip Yönetimi",
     "teamManagementDescription": "Ekibiniz için birden fazla kullanıcı, rol tabanlı erişim ve paylaşılan projeler.",
     "licensed": "AGPL-3.0 lisanslıdır",
-    "proCta": "CloudCLI Pro ile kullanılabilir"
+    "proCta": "CC 桌面端 Pro ile kullanılabilir"
   }
 }
