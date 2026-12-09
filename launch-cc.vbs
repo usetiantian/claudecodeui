@@ -8,7 +8,7 @@
 ' the same as a launcher that does not exist: the user double-clicks,
 ' nothing appears, and there is nothing to diagnose.
 Option Explicit
-Dim fso, shell, base, logFile, ok, pids, i
+Dim fso, shell, base, logFile
 
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set shell = CreateObject("WScript.Shell")
@@ -49,55 +49,6 @@ Sub WaitPort(port, maxSeconds)
     waited = waited + 1
   Loop
 End Sub
-
-' Pids of every running electron.exe, or an empty array.
-' Output goes through a temp file: shell.Exec would pop a console window.
-Function ElectronPids()
-  Dim out, lines, parts, i, tmp, f, list, n, v
-  ' Trap everything: an unhandled error here kills the launcher, and
-  ' the user gets no window and no reason why.
-  On Error Resume Next
-  tmp = base & "\electron-probe.tmp"
-  If fso.FileExists(tmp) Then fso.DeleteFile tmp
-  shell.Run "cmd /c tasklist /FO CSV /NH > """ & tmp & """", 0, True
-  If Not fso.FileExists(tmp) Then
-    ElectronPids = Array()
-    On Error GoTo 0
-    Exit Function
-  End If
-  Set f = fso.OpenTextFile(tmp, 1)
-  out = f.ReadAll
-  f.Close
-  fso.DeleteFile tmp
-  lines = Split(out, vbCrLf)
-  n = 0
-  ReDim list(UBound(lines))
-  For i = 0 To UBound(lines)
-    ' tasklist /FI needs the localized filter keyword ("eq" is not accepted
-    ' on Chinese Windows), so match the CSV image name instead.
-    If InStr(1, lines(i), """electron.exe""", vbTextCompare) = 1 Then
-      parts = Split(lines(i), ",")
-      If UBound(parts) >= 1 Then
-        v = Trim(Replace(parts(1), """", ""))
-        If IsNumeric(v) Then
-          list(n) = CLng(v)
-          n = n + 1
-        End If
-      End If
-    End If
-  Next
-  If Err.Number <> 0 Then
-    LogLine "electron pid scan failed (err " & Err.Number & ") - treating as no running instance"
-    Err.Clear
-    ElectronPids = Array()
-  ElseIf n = 0 Then
-    ElectronPids = Array()
-  Else
-    ReDim Preserve list(n - 1)
-    ElectronPids = list
-  End If
-  On Error GoTo 0
-End Function
 
 Sub KillElectron
   shell.Run "cmd /c taskkill /IM electron.exe /F > nul 2>&1", 0, True
@@ -150,27 +101,25 @@ shell.Environment("PROCESS")("ELECTRON_DEV_URL") = "http://127.0.0.1:5173"
 shell.CurrentDirectory = base
 
 If PortUp(5173) And PortUp(3001) Then
-  pids = ElectronPids()
-  If UBound(pids) >= 0 Then
-    ' App is already running: bring its window to the front instead of
-    ' spawning a second instance that would quit on the lock. Only the
-    ' process that owns the window can be activated, so try them all.
-    ok = False
-    For i = 0 To UBound(pids)
-      If shell.AppActivate(pids(i)) Then
-        LogLine "electron already running (pid " & pids(i) & ") - window activated"
-        ok = True
-        Exit For
-      End If
-    Next
-    If Not ok Then
-      LogLine "electron running (" & (UBound(pids) + 1) & " procs) but no window could be activated"
-    End If
-  Else
-    LogLine "no electron running -> launching window"
-    shell.Run """" & base & "\node_modules\electron\dist\electron.exe"" """ & base & "\electron\main.js""", 0, False
-    LogLine "electron launched"
-  End If
+  ' Always start Electron, even when one is already running. The running
+  ' instance owns the single-instance lock; this new process hands over and
+  ' exits, and the running instance's second-instance handler does
+  ' restore + show + focus. That is the only path that brings a MINIMIZED
+  ' window back onto the desktop - activating the process on its own leaves
+  ' a minimized window minimized, which looks exactly like a failed launch.
+  '
+  ' Launch it directly, with the NORMAL window style (1). Electron inherits
+  ' the launcher's show state, and a hidden parent (style 0) keeps its
+  ' BrowserWindow from ever painting: the app runs, the tray icon appears,
+  ' and the window never shows. Style 1 is safe here because electron.exe is
+  ' a GUI app - it opens no console, only its own window.
+  '
+  ' Wrapping this in "cmd /c ... > electron.log" to capture stdout looks
+  ' harmless but breaks the hand-off: the wrapper never starts Electron, so
+  ' the running instance is never told to show itself and the double-click
+  ' does nothing.
+  shell.Run """" & base & "\node_modules\electron\dist\electron.exe"" """ & base & "\electron\main.js""", 1, False
+  LogLine "electron launched"
 Else
   LogLine "services not ready -> electron window would be blank, skipping launch"
   LogLine "=== launcher end (FAILED) ==="

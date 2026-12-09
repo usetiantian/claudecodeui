@@ -649,6 +649,9 @@ export class DesktopWindowManager {
     this.tray = new Tray(this.getTrayImage());
     this.tray.on('click', () => {
       if (!this.mainWindow) return;
+      // A minimized window still reports isVisible() true, so focusing it
+      // alone leaves it minimized and the click looks like it did nothing.
+      if (this.mainWindow.isMinimized()) this.mainWindow.restore();
       if (this.mainWindow.isVisible()) {
         this.mainWindow.focus();
       } else {
@@ -688,6 +691,7 @@ export class DesktopWindowManager {
 
     this.mainWindow.once('ready-to-show', () => {
       this.mainWindow?.show();
+      this.mainWindow?.focus();
     });
 
     this.mainWindow.webContents.setWindowOpenHandler(({ url }) => {
