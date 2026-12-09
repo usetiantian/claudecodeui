@@ -1,3 +1,14 @@
+/**
+ * HOW TO RUN
+ *   npx tsx integration/routing-check.mts
+ *
+ * It stands up a fake Anthropic endpoint on 127.0.0.1 and starts the real
+ * Agent SDK the way the Claude provider does (endpoint in the process env AND
+ * in the CLI-level settings, user-level settings excluded). The fake endpoint
+ * records what actually arrived, so the printout proves where the request went
+ * and which key was used - the check that the global settings.json can no
+ * longer hijack the model routing.
+ */
 import http from 'node:http';
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
