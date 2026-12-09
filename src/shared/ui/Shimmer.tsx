@@ -9,31 +9,29 @@ type ShimmerProps = {
 };
 
 /**
- * Streaming placeholder text with a travelling highlight.
+ * Streaming placeholder text with a static highlight.
  *
- * The highlight is a second copy of the text masked by a moving gradient. The
- * gradient travels with `transform`, and the mask is a static gradient, so the
- * whole effect runs on the compositor: no repaint per frame and no layout.
+ * The highlight is a second copy of the text painted with a gradient that is
+ * bright in the middle and fades at the edges.
  *
- * An earlier version animated `background-position` on the element itself.
- * Background position is not a compositor-friendly property, so every frame
- * went through style recalculation and repaint — and because these spinners
- * sit inside the transcript, that recalc resolved against the whole document.
+ * Why it does not animate: every animated variant measured expensive
+ * (2026-12-09, this machine, in a live session):
+ *   - `transform` under a `mask-image` → the masked layer is re-rasterised
+ *     every frame (a mask is not compositor-friendly) → ~22% of a core
+ *   - `opacity` on a `bg-clip-text` element → the gradient text is repainted
+ *     every frame → ~60% of a core
+ *   - no animation at all → ~1% of a core
+ * The bar still reads as live: it animates in and out, the elapsed timer
+ * ticks, and the text says what is running. This mirrors how DSH shows its
+ * own running state — a static indicator plus a one-shot entrance animation.
  */
 export const Shimmer = React.memo<ShimmerProps>(({ children, className, as: Component = 'span' }) => {
   return (
     <Component className={cn('relative inline-block', className)}>
       <span className="invisible">{children}</span>
-      <span
-        aria-hidden="true"
-        className="animate-shimmer absolute inset-0 overflow-hidden"
-      >
+      <span aria-hidden="true" className="shimmer-highlight absolute inset-0 overflow-hidden">
         <span
           className="bg-[linear-gradient(90deg,transparent_33%,hsl(var(--foreground))_50%,transparent_67%)] bg-[length:200%_100%] bg-clip-text text-transparent"
-          style={{
-            maskImage: 'linear-gradient(90deg,transparent 33%,black 50%,transparent 67%)',
-            WebkitMaskImage: 'linear-gradient(90deg,transparent 33%,black 50%,transparent 67%)',
-          }}
         >
           {children}
         </span>

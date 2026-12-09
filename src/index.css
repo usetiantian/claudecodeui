@@ -591,13 +591,13 @@
   .chat-activity-enter {
     animation: chat-activity-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: bottom center;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
   }
 
   .chat-activity-exit {
     animation: chat-activity-exit 220ms cubic-bezier(0.4, 0, 1, 1) both;
     transform-origin: bottom center;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
   }
 
   .chat-activity-tab {
@@ -845,21 +845,7 @@
      instead would repaint the element every frame, and the repaint would
      resolve against the whole document because the shimmer sits inside the
      transcript. */
-  @keyframes shimmer-sweep {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(100%);
-    }
-  }
 
-  /* `.animate-shimmer` stays as the marker the tests look for, but the
-     background-position animation it used to carry is what made it expensive. */
-  .animate-shimmer {
-    animation: shimmer-sweep 2s linear infinite;
-    will-change: transform;
-  }
 
   @keyframes spin {
     from {
@@ -1012,20 +998,19 @@
     animation: settings-fade-in 150ms ease-out;
   }
 
+  /* 不动 filter：blur 动画无法走合成层，每帧都要带模糊重画整块区域。
+     参照 DSH 的做法（running-enters-slot 只动 transform/opacity）。 */
   @keyframes chat-activity-enter {
     0% {
       opacity: 0;
-      filter: blur(3px);
       transform: translateY(18px) scaleY(0.92);
     }
     65% {
       opacity: 1;
-      filter: blur(0);
       transform: translateY(-2px) scaleY(1.01);
     }
     100% {
       opacity: 1;
-      filter: blur(0);
       transform: translateY(0) scaleY(1);
     }
   }
@@ -1033,12 +1018,10 @@
   @keyframes chat-activity-exit {
     0% {
       opacity: 1;
-      filter: blur(0);
       transform: translateY(0) scaleY(1);
     }
     100% {
       opacity: 0;
-      filter: blur(2px);
       transform: translateY(14px) scaleY(0.96);
     }
   }

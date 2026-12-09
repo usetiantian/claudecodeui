@@ -221,8 +221,11 @@ function SidebarSessionItem({
                 {isProcessing ? (
                   <span className="ml-auto flex-shrink-0">
                     <Tooltip content={t('tooltips.processingSessionIndicator', 'Processing session')} position="top">
+                      {/* 静态图标，不转圈：转圈动画会和活动条的 shimmer
+                          抢 Chromium 的合成动画预算（三个并发动画 = 60% 单核，
+                          2026-12-09 实测）。「正在跑」由活动条表达，这里保留图标即可。 */}
                       <span className="flex h-5 w-5 items-center justify-center rounded-md text-muted-foreground">
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3" />
                       </span>
                     </Tooltip>
                   </span>
@@ -494,7 +497,7 @@ function SidebarSessionItem({
                   >
                     <Tooltip content={t('tooltips.processingSessionIndicator', 'Processing session')} position="top">
                       <span className="flex h-5 w-5 items-center justify-center rounded-md text-muted-foreground">
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3" />
                       </span>
                     </Tooltip>
                   </span>

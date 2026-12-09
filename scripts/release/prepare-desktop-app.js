@@ -122,7 +122,7 @@ async function collectRuntimeDependencies(roots) {
 
 function buildDesktopPackageJson(copiedOptionalDependencies, serverDependencies) {
   return {
-    name: `${packageJson.name}-desktop`,
+    name: 'cc-desktop',
     version: packageJson.version,
     productName: packageJson.productName,
     // Electron derives its Linux app_id from this, and electron-builder matches

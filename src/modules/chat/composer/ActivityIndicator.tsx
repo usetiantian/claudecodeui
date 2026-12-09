@@ -49,6 +49,11 @@ export default function ActivityIndicator({ activity, onAbort, isInputFocused = 
   const { t } = useTranslation('chat');
   const [renderedActivity, setRenderedActivity] = useState<SessionActivity | null>(activity);
   const [isExiting, setIsExiting] = useState(false);
+  // 入场/出场动画播完就把 class 撤掉。CSS 动画只要 animation-name 还挂着，
+  // 就一直占着 Chromium 的合成动画预算；活动条是常驻的，那个预算会把整条
+  // transcript 的重绘一起拖起来。实测（2026-12-09）：一个播完仍挂着的 enter
+  // 动画 + shimmer = 27% 单核，再加两个 spinner = 71%。
+  const [animationDone, setAnimationDone] = useState(false);
   const startedAt = renderedActivity?.startedAt ?? null;
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -56,6 +61,7 @@ export default function ActivityIndicator({ activity, onAbort, isInputFocused = 
     if (activity) {
       setRenderedActivity(activity);
       setIsExiting(false);
+      setAnimationDone(false);
       return;
     }
 
@@ -103,13 +109,18 @@ export default function ActivityIndicator({ activity, onAbort, isInputFocused = 
   return (
     <div
       className={`pointer-events-none bg-transparent ${
-        isExiting ? 'chat-activity-exit' : 'chat-activity-enter'
+        animationDone ? '' : isExiting ? 'chat-activity-exit' : 'chat-activity-enter'
       }`}
+      onAnimationEnd={(event) => {
+        if (event.animationName === 'chat-activity-enter' || event.animationName === 'chat-activity-exit') {
+          setAnimationDone(true);
+        }
+      }}
     >
       <div className="flex items-end justify-between gap-2">
         <div className={`${tabSurfaceClassName} min-w-0 max-w-full gap-2`}>
           <span
-            className={`h-1.5 w-1.5 shrink-0 animate-pulse rounded-full ${
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
               isBackground ? 'bg-purple-500 dark:bg-purple-400' : 'bg-primary'
             }`}
             aria-hidden

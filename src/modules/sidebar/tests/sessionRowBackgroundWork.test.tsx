@@ -87,6 +87,9 @@ test('a response in flight still spins and shows no dot', () => {
   const { container } = renderRow({ isProcessing: true, hasBackgroundWork: false });
 
   assert.equal(container.querySelector('[role="status"]'), null);
-  assert.equal(container.querySelectorAll('.animate-spin').length, 1);
+  // 张凯定制：会话行不再转圈（转圈会抢合成动画预算，2026-12-09 实测三个并发
+  // = 60% 单核）；「正在跑」由活动条表达，这里保留图标即可。
+  assert.equal(container.querySelectorAll('.animate-spin').length, 0);
+  assert.ok(container.querySelector('[class*="lucide-loader"]'), 'the busy icon is still there, just not spinning');
   assert.equal(recordedOptionsProps[0].isProcessing, true);
 });

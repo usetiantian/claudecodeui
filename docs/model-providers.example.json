@@ -1,0 +1,12 @@
+[
+  {
+    "id": "my-provider",
+    "label": "我的服务商",
+    "baseUrl": "https://my-endpoint.example.com/anthropic",
+    "keyFile": "my.key",
+    "modelPrefixes": ["my-model"],
+    "models": [
+      { "value": "my-model-1", "label": "我的模型 1", "description": "自建 Anthropic 兼容端点" }
+    ]
+  }
+]

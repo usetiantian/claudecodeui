@@ -19,6 +19,8 @@ import {
  * translates into the session-scoped `ultracode` setting. It is therefore only offered on
  * models this catalog already marks as xhigh-capable.
  */
+import { modelProviderRegistry } from '@/modules/providers/list/claude/modelRegistry.js';
+
 export const CLAUDE_ULTRACODE_EFFORT = 'ultracode';
 
 const ULTRACODE_EFFORT_OPTION = {
@@ -334,6 +336,13 @@ export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
       },
     },
     ...CLAUDE_PINNED_MODEL_OPTIONS,
+    // 模型即插件：外部注册的模型（data/model-providers.json）也出现在选择器里，
+    // 这样「加一家服务商」= 改一个 JSON 文件，不用改代码也不用重新打包。
+    ...modelProviderRegistry.externalModels().map((model) => ({
+      value: model.value,
+      label: model.label,
+      description: model.description || '',
+    })),
   ],
   DEFAULT: 'default',
 };

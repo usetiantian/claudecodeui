@@ -125,8 +125,10 @@ export const BashCommandDisplay: React.FC<BashCommandDisplayProps> = ({
           {command}
         </span>
 
+        {/* 静态圆环，不转圈：并发的常驻动画会抢 Chromium 的合成动画预算
+            （三个一起 = 60% 单核，2026-12-09 实测）。「正在跑」由活动条表达。 */}
         {isRunning && (
-          <span className="h-2.5 w-2.5 flex-shrink-0 animate-spin rounded-full border-[1.5px] border-muted-foreground/30 border-t-emerald-400" />
+          <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full border-[1.5px] border-muted-foreground/30 border-t-emerald-400" />
         )}
         {status && status !== 'running' && <ToolStatusBadge status={status} className="flex-shrink-0" />}
         {!open && hasOutput && !isRunning && (

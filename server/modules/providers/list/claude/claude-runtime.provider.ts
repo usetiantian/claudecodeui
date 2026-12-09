@@ -13,6 +13,7 @@
  */
 
 import crypto from 'crypto';
+import { modelProviderRegistry } from '@/modules/providers/list/claude/modelRegistry.js';
 import { promises as fs, readFileSync, existsSync } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -456,24 +457,18 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
     return cwdCandidate;
   };
 
-  const MODEL_ROUTES: Array<{ prefix: string; base: string; keyFile: string }> = [
-    { prefix: 'deepseek', base: 'https://api.deepseek.com/anthropic', keyFile: 'deepseek.key' },
-    { prefix: 'MiniMax', base: 'https://api.minimax.cn/anthropic', keyFile: 'minimax.key' },
-    { prefix: 'glm', base: 'https://open.bigmodel.cn/api/anthropic', keyFile: 'zhipu.key' },
-  ];
-  if (typeof sdkOptions.model === 'string') {
-    for (const route of MODEL_ROUTES) {
-      if (!sdkOptions.model.startsWith(route.prefix)) continue;
-      try {
-        const key = readFileSync(resolveKeyPath(route.keyFile), 'utf8').trim();
-        if (key) {
-          const routeEnv = { ANTHROPIC_BASE_URL: route.base, ANTHROPIC_AUTH_TOKEN: key };
-          sdkOptions.extraArgs = { ...(sdkOptions.extraArgs || {}), settings: JSON.stringify({ env: routeEnv }) };
-          sdkOptions.env = { ...sdkOptions.env, ...routeEnv };
-        }
-      } catch { /* key 缺失 → 沿用默认端点 */ }
-      break;
-    }
+  // 模型即插件：路由表来自注册表（内置三家 + data/model-providers.json 里注册的），
+  // 新增服务商不用改这里。
+  const route = modelProviderRegistry.resolve(sdkOptions.model);
+  if (route) {
+    try {
+      const key = readFileSync(resolveKeyPath(route.keyFile), 'utf8').trim();
+      if (key) {
+        const routeEnv = { ANTHROPIC_BASE_URL: route.baseUrl, ANTHROPIC_AUTH_TOKEN: key };
+        sdkOptions.extraArgs = { ...(sdkOptions.extraArgs || {}), settings: JSON.stringify({ env: routeEnv }) };
+        sdkOptions.env = { ...sdkOptions.env, ...routeEnv };
+      }
+    } catch { /* key 缺失 → 沿用默认端点 */ }
   }
 
   applyClaudeEffort(sdkOptions, resolveClaudeEffort(
