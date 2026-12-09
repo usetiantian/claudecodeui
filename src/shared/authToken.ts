@@ -10,6 +10,14 @@
 export const AUTH_TOKEN_REFRESHED_EVENT = 'auth-token-refreshed';
 export const AUTH_SESSION_EXPIRED_EVENT = 'auth-session-expired';
 
+// 本机私有模式（CC_LOCAL_ONLY=1）下没有登录、没有 JWT，但 WebSocket 等工具函数
+// 在 React 之外也要能判断"可以不带 token 连接"。AuthContext 启动时置位。
+let localOnlyMode = false;
+export const setLocalOnlyMode = (value: boolean): void => {
+  localOnlyMode = value;
+};
+export const isLocalOnlyMode = (): boolean => localOnlyMode;
+
 // Only accept a refreshed token that has this app's issued JWT shape
 // (three base64url segments). An attacker-injected/malformed header value
 // must never overwrite the stored auth token.

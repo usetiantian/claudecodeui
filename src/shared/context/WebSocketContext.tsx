@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { useAuth } from '@/modules/auth';
 import { IS_PLATFORM } from '@/shared/utils';
-import { expireAuthSession, isAuthTokenExpired } from '@/shared/authToken';
+import { expireAuthSession, isAuthTokenExpired, isLocalOnlyMode } from '@/shared/authToken';
 import type { ServerEvent } from '@/shared/types';
 
 
@@ -52,7 +52,8 @@ export const useWebSocket = () => {
 const buildWebSocketUrl = (token: string | null) => {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   if (IS_PLATFORM) return `${protocol}//${window.location.host}/ws`; // Platform mode: Use same domain as the page (goes through proxy)
-  if (!token) return null;
+  // 本机私有模式：没有 JWT，服务端自己认本地用户，不带 token 也要连。
+  if (!token) return isLocalOnlyMode() ? `${protocol}//${window.location.host}/ws` : null;
   if (isAuthTokenExpired(token)) {
     expireAuthSession();
     return null;

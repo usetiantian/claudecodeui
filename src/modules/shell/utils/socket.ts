@@ -1,5 +1,5 @@
 import { IS_PLATFORM } from '@/shared/utils';
-import { getStoredAuthToken } from '@/shared/authToken';
+import { getStoredAuthToken, isLocalOnlyMode } from '@/shared/authToken';
 
 type ShellInitMessage = {
   type: 'init';
@@ -51,6 +51,10 @@ export function getShellWebSocketUrl(): string | null {
 
   const token = getStoredAuthToken();
   if (!token) {
+    // 本机私有模式：没有 JWT，服务端自己认本地用户，照样连（否则终端面板永远起不来）。
+    if (isLocalOnlyMode()) {
+      return `${protocol}//${window.location.host}/shell`;
+    }
     console.error('No authentication token found for Shell WebSocket connection');
     return null;
   }

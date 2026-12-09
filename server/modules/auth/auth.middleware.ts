@@ -146,6 +146,20 @@ const generateToken = (user) => {
 
 // WebSocket authentication function
 const authenticateWebSocket = (token) => {
+  // 本机私有模式：与 REST 中间件同权——免登录就没有 token 可带，直接放行本地用户
+  if (LOCAL_ONLY) {
+    try {
+      const user = userDb.getFirstUser();
+      if (user) {
+        return { id: user.id, userId: user.id, username: user.username };
+      }
+      return null;
+    } catch (error) {
+      console.error('Local-only WebSocket error:', error);
+      return null;
+    }
+  }
+
   // Platform mode: bypass token validation, return first user
   if (IS_PLATFORM) {
     try {
