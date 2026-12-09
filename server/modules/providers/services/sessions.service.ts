@@ -17,7 +17,7 @@ import type {
   NormalizedMessage,
   WorkflowAgentActivity,
 } from '@/shared/index.js';
-import { AppError, createNormalizedMessage, sliceTailPage } from '@/shared/index.js';
+import { AppError, createNormalizedMessage, normalizeSessionName, sliceTailPage } from '@/shared/index.js';
 
 /**
  * One session the running-sessions poll reports as busy.
@@ -371,7 +371,7 @@ export const sessionsService = {
         provider: session.provider as LLMProvider,
         projectId: project?.project_id ?? null,
         projectDisplayName: resolveProjectDisplayName(projectPath, project?.custom_project_name),
-        sessionTitle: session.custom_name?.trim() || session.session_id,
+        sessionTitle: normalizeSessionName(session.custom_name, session.session_id),
         lastActivity: session.updated_at ?? session.created_at ?? null,
       };
     });
@@ -395,7 +395,7 @@ export const sessionsService = {
         provider: session.provider,
         projectId: session.project_id,
         projectDisplayName: resolveProjectDisplayName(session.project_path, session.custom_project_name),
-        sessionTitle: session.custom_name?.trim() || session.session_id,
+        sessionTitle: normalizeSessionName(session.custom_name, session.session_id),
         lastActivity: normalizedTimestamp,
         forkedFromSessionId: session.forked_from_session_id,
         forkAncestors: session.forked_from_session_id ? sessionsDb.getForkAncestors(session.session_id) : [],
@@ -523,7 +523,7 @@ export const sessionsService = {
     }
 
     const sessionName = options.title?.trim()
-      || `${source.custom_name?.trim() || 'Session'} (fork)`;
+      || `${normalizeSessionName(source.custom_name, 'Session')} (fork)`;
 
     const forked = await fork.forkSession({
       providerSessionId: source.provider_session_id,
@@ -821,7 +821,7 @@ export const sessionsService = {
     return {
       sessionId: session.session_id,
       provider: session.provider as LLMProvider,
-      summary: session.custom_name?.trim() || '',
+      summary: normalizeSessionName(session.custom_name, ''),
       createdAt: session.created_at ?? null,
       updatedAt: session.updated_at ?? null,
       lastActivity: session.updated_at ?? session.created_at ?? null,
@@ -864,7 +864,7 @@ export const sessionsService = {
         projectId: project?.project_id ?? null,
         projectPath,
         projectDisplayName: resolveProjectDisplayName(projectPath, project?.custom_project_name),
-        sessionTitle: session.custom_name?.trim() || session.session_id,
+        sessionTitle: normalizeSessionName(session.custom_name, session.session_id),
         createdAt: session.created_at ?? null,
         updatedAt: session.updated_at ?? null,
         lastActivity: session.updated_at ?? session.created_at ?? null,

@@ -1011,10 +1011,15 @@ export function readProviderSkillMarkdownDefinitionFromContent(
  * The helper collapses repeated whitespace, trims the result, and truncates it
  * to 120 characters so every provider writes stable and bounded metadata.
  * If the normalized input is empty, it returns the supplied fallback title.
+ *
+ * A title containing U+FFFD is treated as empty. Transcripts written through a
+ * console whose encoding did not match the shell's store the replacement
+ * character where the original characters were, and those bytes cannot be
+ * recovered — showing them renders as garbage diamonds in the session list.
  */
 export function normalizeSessionName(rawValue: string | undefined, fallback: string): string {
   const normalized = (rawValue ?? '').replace(/\s+/g, ' ').trim();
-  if (!normalized) {
+  if (!normalized || normalized.includes('�')) {
     return fallback;
   }
 
