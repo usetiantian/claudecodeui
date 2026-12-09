@@ -247,6 +247,18 @@ export function useChatSessionState({
   const pendingInitialScrollRef = useRef(true);
   const messagesOffsetRef = useRef(0);
   const scrollPositionRef = useRef({ height: 0, top: 0 });
+  /**
+   * The transcript's scrollHeight as of the last resize observation.
+   *
+   * Only the ResizeObserver writes it. Comparing the live scrollHeight against
+   * it tells a scroll the user made apart from the scroll the browser makes on
+   * its own: a user scroll leaves the content's height alone, while the
+   * browser's scroll anchoring — which compensates for the transcript
+   * changing size — always comes with one (2026-12-09).
+   */
+  const observedScrollHeightRef = useRef(0);
+  /** Set by the wheel/touch path, so a scroll the user drove is never mistaken for one the browser made. */
+  const userScrollIntentRef = useRef(false);
   const loadAllFinishedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadAllOverlayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastLoadedSessionKeyRef = useRef<string | null>(null);
@@ -547,13 +559,24 @@ export function useChatSessionState({
     if (!container) return;
 
     const nearBottom = isNearBottom();
-    // 内容长高（scrollTop 没动）不是用户上翻：流式回复撑高 scrollHeight 也会
-    // 触发 scroll 事件，原实现会把它误判成上翻，贴底跟随从此卡死（2026-12-09）。
-    const contentGrew = container.scrollHeight > (scrollPositionRef.current.height || 0)
-      && container.scrollTop === scrollPositionRef.current.top;
-    if (contentGrew) {
-      if (nearBottom) setIsUserScrolledUp(false);
-    } else {
+    const userDriven = userScrollIntentRef.current;
+    userScrollIntentRef.current = false;
+
+    // A scroll event that arrives with a height change is the browser's own
+    // scroll anchoring moving the viewport to keep the visible content put: the
+    // transcript changed size (a row arrived, a compaction replaced one, a lazy
+    // row mounted) and the browser compensated. That is not the user scrolling
+    // up, and reading it as one latched "scrolled up" for the rest of the
+    // session — after a compaction the view stopped following the newest
+    // message (2026-12-09, the compaction half of the scroll bug).
+    //
+    // The height the browser anchored against is the one the ResizeObserver
+    // last reported. It is still the old one here: within a frame the browser
+    // runs its scroll steps before it delivers resize observations, so the
+    // observation for this very change has not landed yet.
+    const contentChanged = container.scrollHeight !== observedScrollHeightRef.current;
+
+    if (userDriven || !contentChanged) {
       setIsUserScrolledUp(!nearBottom);
     }
     scrollPositionRef.current = {
@@ -580,6 +603,9 @@ export function useChatSessionState({
     }
 
     if (!allMessagesLoadedRef.current) {
+      // A shrink of the transcript can drop scrollTop below the top pager's
+      // threshold without the user having gone anywhere near it.
+      if (contentChanged) return;
       if (!scrolledNearTop) { topLoadLockRef.current = false; return; }
       if (topLoadLockRef.current) {
         if (container.scrollTop > 20) topLoadLockRef.current = false;
@@ -589,6 +615,58 @@ export function useChatSessionState({
       if (didLoad) topLoadLockRef.current = true;
     }
   }, [hasMoreMessages, isActive, isNearBottom, loadOlderMessages]);
+
+  /**
+   * The wheel/touch path. A scroll the user drove is marked as such before the
+   * shared handler reads it, so a transcript that changed size in the same
+   * frame cannot swallow the user's own scroll-up.
+   */
+  const handleUserScroll = useCallback(() => {
+    userScrollIntentRef.current = true;
+    void handleScroll();
+  }, [handleScroll]);
+
+  /**
+   * Follow the tail whenever the transcript changes size.
+   *
+   * The transcript changes size for reasons that have nothing to do with the
+   * user: a reply streams in, a compaction replaces the row it interrupted, a
+   * lazy row mounts, markdown reflows. Each of them used to leave the viewport
+   * where it was, so after a compaction the view stopped showing the newest
+   * message — the compaction half of the scroll bug (2026-12-09). A
+   * ResizeObserver on the content catches every one of them at once, and the
+   * browser's own scroll anchoring is what tells them apart from a scroll the
+   * user made (see `handleScroll`).
+   */
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || !isActive) return undefined;
+    if (typeof ResizeObserver === 'undefined') return undefined;
+
+    const content = container.querySelector<HTMLElement>('[data-chat-scroll-content]');
+    if (!content) return undefined;
+
+    observedScrollHeightRef.current = container.scrollHeight;
+
+    const observer = new ResizeObserver(() => {
+      const box = scrollContainerRef.current;
+      if (!box) return;
+      observedScrollHeightRef.current = box.scrollHeight;
+
+      // The user is reading further up, a search jump is on its way, or a page
+      // of older messages is being stitched in: none of them want the tail.
+      if (isUserScrolledUpRef.current) return;
+      if (searchScrollActiveRef.current) return;
+      if (pendingScrollRestoreRef.current) return;
+
+      box.scrollTop = box.scrollHeight;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+    // The message count is in the dependencies because the container element
+    // this observes is attached by the transcript pane: the first pass can run
+    // before that pane has mounted, and a later pass re-attaches the observer.
+  }, [isActive, chatMessages.length]);
 
   const wasChatActiveRef = useRef(isActive);
   useLayoutEffect(() => {
@@ -1200,6 +1278,7 @@ export function useChatSessionState({
     scrollToBottom,
     scrollToBottomAndReset,
     handleScroll,
+    handleUserScroll,
     requestLatestMessages,
   };
 }
