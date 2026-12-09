@@ -37,7 +37,7 @@ type ProjectApiView = {
 };
 
 type CreateProjectServiceResult = {
-  outcome: 'created' | 'reactivated_archived';
+  outcome: 'created' | 'reactivated_archived' | 'already_exists';
   project: ProjectApiView;
 };
 
@@ -112,13 +112,9 @@ export async function createProject(
   const normalizedCustomName = resolveDisplayName(input.customName ?? null, resolvedProjectPath);
   const persistedProject = dependencies.persistProjectPath(resolvedProjectPath, normalizedCustomName);
 
-  if (persistedProject.outcome === 'active_conflict') {
-    throw new AppError('Project path already exists and is active', {
-      code: 'PROJECT_ALREADY_EXISTS',
-      statusCode: 409,
-      details: `Project path already exists: ${resolvedProjectPath}`,
-    });
-  }
+  // 选中的文件夹已是激活项目时直接返回它，不再报 409——用户在向导里
+  // 重选一个已存在的文件夹（比如终端正在用的 claude-workspace）时，
+  // 期望的是"打开它"，而不是被一条冲突错误拦住。
 
   const projectRow = persistedProject.project ?? dependencies.getProjectByPath(resolvedProjectPath);
   if (!projectRow) {
@@ -130,7 +126,9 @@ export async function createProject(
 
   // Archived rows intentionally remain archived when reused, as requested.
   return {
-    outcome: persistedProject.outcome,
+    outcome: persistedProject.outcome === 'active_conflict'
+      ? 'already_exists'
+      : persistedProject.outcome,
     project: mapProjectRowToApiView(projectRow),
   };
 }

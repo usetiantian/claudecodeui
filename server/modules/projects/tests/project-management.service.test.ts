@@ -46,26 +46,20 @@ test('createProject throws when path validation fails', async () => {
   );
 });
 
-test('createProject throws conflict when active project path already exists', async () => {
-  await assert.rejects(
-    async () =>
-      createProject(
-        { projectPath: '/workspace/my-project' },
-        {
-          validatePath: async () => ({ valid: true, resolvedPath: '/workspace/my-project' }),
-          ensureWorkspaceDirectory: async () => undefined,
-          persistProjectPath: () => ({ outcome: 'active_conflict', project: projectRow }),
-          getProjectByPath: () => projectRow,
-        },
-      ),
-    (error: unknown) => {
-      assert.ok(error instanceof AppError);
-      assert.equal(error.code, 'PROJECT_ALREADY_EXISTS');
-      assert.equal(error.statusCode, 409);
-      assert.equal(error.details, 'Project path already exists: /workspace/my-project');
-      return true;
+test('createProject returns the existing project when its path is already active', async () => {
+  const result = await createProject(
+    { projectPath: '/workspace/my-project' },
+    {
+      validatePath: async () => ({ valid: true, resolvedPath: '/workspace/my-project' }),
+      ensureWorkspaceDirectory: async () => undefined,
+      persistProjectPath: () => ({ outcome: 'active_conflict', project: projectRow }),
+      getProjectByPath: () => projectRow,
     },
   );
+
+  assert.equal(result.outcome, 'already_exists');
+  assert.equal(result.project.projectId, 'project-1');
+  assert.equal(result.project.fullPath, '/workspace/my-project');
 });
 
 test('createProject falls back to directory name when custom name is not provided', async () => {

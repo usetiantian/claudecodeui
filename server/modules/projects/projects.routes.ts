@@ -127,7 +127,9 @@ router.post(
       message:
         projectCreationResult.outcome === 'reactivated_archived'
           ? 'Archived project path reused successfully'
-          : 'Project created successfully',
+          : projectCreationResult.outcome === 'already_exists'
+            ? 'Project path already active — returning existing project'
+            : 'Project created successfully',
     });
   }),
 );
