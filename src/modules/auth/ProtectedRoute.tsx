@@ -13,10 +13,15 @@ type ProtectedRouteProps = {
 
 /** Used by App to gate the routed application behind setup, login and onboarding. */
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { user, isLoading, needsSetup, hasCompletedOnboarding, refreshOnboardingStatus } = useAuth();
+  const { user, isLoading, needsSetup, hasCompletedOnboarding, refreshOnboardingStatus, localOnly } = useAuth();
 
   if (isLoading) {
     return <AuthLoadingScreen />;
+  }
+
+  // Private single-user build: the server handles the account itself.
+  if (localOnly) {
+    return <>{children}</>;
   }
 
   if (IS_PLATFORM) {

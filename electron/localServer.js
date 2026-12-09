@@ -414,6 +414,8 @@ export class LocalServerController {
         HOST: bindHost,
         SERVER_PORT: String(port),
         PATH: getDesktopPath(),
+        // 张凯定制：本机私有版，免登录（服务端自动本地单用户）。
+        CC_LOCAL_ONLY: '1',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,

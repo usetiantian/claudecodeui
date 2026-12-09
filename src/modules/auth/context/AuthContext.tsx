@@ -33,6 +33,8 @@ type AuthSessionPayload = {
 
 type AuthStatusPayload = {
   needsSetup?: boolean;
+  /** The server runs as a private single-user app: no setup, no login. */
+  localOnly?: boolean;
 };
 
 type AuthUserPayload = {
@@ -44,6 +46,7 @@ type OnboardingStatusPayload = {
 };
 
 type AuthContextValue = {
+  localOnly: boolean;
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
@@ -92,6 +95,7 @@ export function useAuth(): AuthContextValue {
 /** Used by App to expose the session, and its login/logout actions, to every module through useAuth. */
 export function AuthProvider({ children }: AuthProviderProps) {
   const { t } = useTranslation('auth');
+  const [localOnly, setLocalOnly] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(() => readStoredToken());
   const [isLoading, setIsLoading] = useState(true);
@@ -201,6 +205,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       const statusResponse = await api.auth.status();
       const statusPayload = await parseJsonSafely<AuthStatusPayload>(statusResponse);
+
+      if (statusPayload?.localOnly) {
+        // Private single-user build: the server authenticates every request
+        // itself, so there is no token to fetch and no login to show.
+        setLocalOnly(true);
+        setNeedsSetup(false);
+        setUser({ id: 'local', username: 'local' });
+        setHasCompletedOnboarding(true);
+        return;
+      }
 
       if (statusPayload?.needsSetup) {
         setNeedsSetup(true);
@@ -357,6 +371,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const contextValue = useMemo<AuthContextValue>(
     () => ({
+      localOnly,
       user,
       token,
       isLoading,
@@ -371,6 +386,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [
       error,
       hasCompletedOnboarding,
+      localOnly,
       isLoading,
       login,
       logout,

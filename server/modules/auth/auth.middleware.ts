@@ -1,4 +1,6 @@
 // @ts-nocheck -- JWT request augmentation is narrowed by Auth route contracts.
+import { createRequire } from 'node:module';
+
 import jwt from 'jsonwebtoken';
 
 import { IS_PLATFORM, secretsMatch } from '@/shared/utils.js';
@@ -7,6 +9,9 @@ import { userDb, appConfigDb } from '../database/index.js';
 
 // Use env var if set, otherwise auto-generate a unique secret per installation
 const JWT_SECRET = process.env.JWT_SECRET || appConfigDb.getOrCreateJwtSecret();
+
+const require = createRequire(import.meta.url);
+const bcrypt = require('bcrypt');
 
 // Optional API key middleware
 const validateApiKey = (req, res, next) => {
@@ -21,8 +26,34 @@ const validateApiKey = (req, res, next) => {
   next();
 };
 
+// 张凯定制：本机私有模式。CC_LOCAL_ONLY=1 时自动以本地单用户身份放行，
+// 首次启动建一个本地账号（随机密码，登录页用不到）。
+const LOCAL_ONLY = process.env.CC_LOCAL_ONLY === '1';
+let localUserPromise = null;
+
+async function ensureLocalUser() {
+  const existing = userDb.getFirstUser();
+  if (existing) return existing;
+  if (!localUserPromise) {
+    localUserPromise = (async () => {
+      const hash = await bcrypt.hash(require('node:crypto').randomUUID(), 12);
+      return userDb.createUser('local', hash);
+    })();
+  }
+  return localUserPromise;
+}
+
 // JWT authentication middleware
 const authenticateToken = async (req, res, next) => {
+  if (LOCAL_ONLY) {
+    try {
+      req.user = await ensureLocalUser();
+      return next();
+    } catch (error) {
+      console.error('Local-only auth failed:', error);
+      return res.status(500).json({ error: 'Local-only auth failed' });
+    }
+  }
   // Platform mode:  use single database user
   if (IS_PLATFORM) {
     try {

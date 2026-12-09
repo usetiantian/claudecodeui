@@ -42,6 +42,11 @@ function isUniqueConstraintError(error: unknown): boolean {
 export function createAuthService(dependencies: AuthDependencies) {
   return {
     getStatus() {
+      // 张凯定制：本机私有版（CC_LOCAL_ONLY=1）不需要登录页 —— 桌面端只给
+      // 本机一个人用，上游那套账号体系在这里是纯负担。
+      if (process.env.CC_LOCAL_ONLY === '1') {
+        return { needsSetup: false, isAuthenticated: true, localOnly: true };
+      }
       return {
         needsSetup: !dependencies.users.hasUsers(),
         isAuthenticated: false,
