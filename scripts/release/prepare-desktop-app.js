@@ -101,6 +101,10 @@ const SERVER_RUNTIME_ROOTS = [
   'mime-types',
   'multer',
   'node-pty',
+  // 浏览器能力（browser-use MCP）要 require('playwright')，不打进安装目录的话
+  // 打包版永远返回 "Install Playwright and Chromium"。playwright-core 是它的传递依赖，
+  // collectRuntimeDependencies 会一并带上。
+  'playwright',
   'web-push',
   'ws',
 ];
@@ -164,6 +168,7 @@ function buildDesktopPackageJson(copiedOptionalDependencies, serverDependencies)
         'dist-server/**',
         'data/**',
         'node_modules/**',
+        '.npmrc',
         'package.json',
       ],
       protocols: packageJson.build.protocols,
@@ -185,6 +190,12 @@ await copyRequired('public');
 // 张凯定制：后端和密钥都进安装目录，应用不再在运行时去上游取东西。
 await copyRequired('dist-server');
 await copyRequired('data');
+
+// npm 11+ 默认拦掉依赖的 install 脚本（EALLOWSCRIPTS）。桌面端设置里那个
+// 「安装浏览器」按钮跑的是 `npm install --no-save playwright`，没有这条放行规则
+// 它会被挡掉，playwright 的 postinstall 不执行 → chromium 永远下不下来。
+// 直接拷贝仓库根的 .npmrc（单一事实源，别在这里硬编码第二份）。
+await fs.copyFile(path.join(rootDir, '.npmrc'), path.join(stageDir, '.npmrc'));
 
 const copiedRuntimeDependencies = [];
 if (await copyNodeModule('ws')) {
