@@ -34,16 +34,34 @@ if (!fs.existsSync(`${NEXT}/${ENTRY}`)) {
   process.exit(1);
 }
 
+// Windows can hold a transient handle on a directory (indexer, antivirus, a
+// file watcher) and make the rename fail with EPERM/EBUSY for a moment. The
+// build is fine; the lock is not.
+function renameWithRetry(from, to, attempts = 12) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      fs.renameSync(from, to);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (!['EPERM', 'EBUSY', 'ENOTEMPTY'].includes(error.code)) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+    }
+  }
+  throw lastError;
+}
+
 fs.rmSync(OLD, { recursive: true, force: true });
 if (fs.existsSync(LIVE)) {
-  fs.renameSync(LIVE, OLD);
+  renameWithRetry(LIVE, OLD);
 }
 try {
-  fs.renameSync(NEXT, LIVE);
+  renameWithRetry(NEXT, LIVE);
 } catch (error) {
   // Put the previous build back before failing so the installation still boots.
   if (fs.existsSync(OLD) && !fs.existsSync(LIVE)) {
-    fs.renameSync(OLD, LIVE);
+    renameWithRetry(OLD, LIVE);
   }
   throw error;
 }

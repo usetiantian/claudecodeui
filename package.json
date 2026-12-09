@@ -81,6 +81,7 @@
       "public/",
       "dist/",
       "dist-server/",
+      "data/",
       "shared/",
       "server/",
       "package.json",

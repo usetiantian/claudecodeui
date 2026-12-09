@@ -64,7 +64,47 @@ async function copyNodeModule(packageName) {
   return true;
 }
 
-function buildDesktopPackageJson(copiedOptionalDependencies) {
+// 张凯定制：打包版自带后端，不再在运行时去上游下载 server release。
+// 这里是服务端真正 import 的运行时依赖（连同传递依赖）。
+const SERVER_RUNTIME_ROOTS = [
+  '@anthropic-ai/claude-agent-sdk',
+  '@iarna/toml',
+  '@octokit/rest',
+  '@openai/codex-sdk',
+  '@opencode-ai/sdk',
+  '@vscode/ripgrep',
+  'bcrypt',
+  'better-sqlite3',
+  'chokidar',
+  'cors',
+  'cross-spawn',
+  'express',
+  'gray-matter',
+  'ignore',
+  'jsonwebtoken',
+  'mime-types',
+  'multer',
+  'node-pty',
+  'web-push',
+  'ws',
+];
+
+async function collectRuntimeDependencies(roots) {
+  const seen = new Set();
+  const stack = [...roots];
+  while (stack.length > 0) {
+    const name = stack.pop();
+    if (seen.has(name)) continue;
+    const pkgPath = path.join(rootDir, 'node_modules', ...name.split('/'), 'package.json');
+    if (!(await pathExists(pkgPath))) continue;
+    seen.add(name);
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    for (const dep of Object.keys(pkg.dependencies || {})) stack.push(dep);
+  }
+  return [...seen];
+}
+
+function buildDesktopPackageJson(copiedOptionalDependencies, serverDependencies) {
   return {
     name: `${packageJson.name}-desktop`,
     version: packageJson.version,
@@ -82,6 +122,7 @@ function buildDesktopPackageJson(copiedOptionalDependencies) {
     main: 'electron/main.js',
     dependencies: {
       ws: packageJson.dependencies.ws,
+      ...serverDependencies,
     },
     optionalDependencies: copiedOptionalDependencies,
     build: {
@@ -101,6 +142,7 @@ function buildDesktopPackageJson(copiedOptionalDependencies) {
         'public/**',
         'dist/**',
         'dist-server/**',
+        'data/**',
         'node_modules/**',
         'package.json',
       ],
@@ -120,12 +162,25 @@ await fs.mkdir(stageDir, { recursive: true });
 await copyRequired('electron');
 await copyRequired('dist');
 await copyRequired('public');
+// 张凯定制：后端和密钥都进安装目录，应用不再在运行时去上游取东西。
+await copyRequired('dist-server');
+await copyRequired('data');
 
 const copiedRuntimeDependencies = [];
 if (await copyNodeModule('ws')) {
   copiedRuntimeDependencies.push('ws');
 } else {
   throw new Error('Required desktop dependency is missing from node_modules: ws');
+}
+
+// 服务端运行时依赖（含传递依赖）一并打进安装目录。
+const serverDependencies = {};
+for (const name of await collectRuntimeDependencies(SERVER_RUNTIME_ROOTS)) {
+  if (!(await copyNodeModule(name))) continue;
+  const installed = JSON.parse(
+    readFileSync(path.join(rootDir, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'),
+  );
+  serverDependencies[name] = installed.version;
 }
 
 const copiedOptionalDependencies = {};
@@ -149,7 +204,7 @@ for (const name of [
 
 await fs.writeFile(
   path.join(stageDir, 'package.json'),
-  `${JSON.stringify(buildDesktopPackageJson(copiedOptionalDependencies), null, 2)}\n`,
+  `${JSON.stringify(buildDesktopPackageJson(copiedOptionalDependencies, serverDependencies), null, 2)}\n`,
   'utf8',
 );
 
