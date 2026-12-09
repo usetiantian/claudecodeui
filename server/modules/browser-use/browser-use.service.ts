@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -157,6 +158,18 @@ function getSetupMessage(settings: BrowserUseSettings, readiness: RuntimeReadine
 }
 
 function getPlaywright(): any | null {
+  // 优先用机器上全局安装的那份。
+  // 浏览器本体（chromium）本来就是机器级共享的（%LOCALAPPDATA%\ms-playwright），
+  // 应用不自带 playwright —— 带了只会造成版本漂移、重复占用，
+  // 以及「重打包漏了依赖白名单 → 浏览器功能悄悄坏掉」这类问题。
+  for (const root of globalPlaywrightRoots()) {
+    try {
+      return require(path.join(root, 'playwright'));
+    } catch {
+      // 继续找下一个候选
+    }
+  }
+  // 兜底：应用目录里恰好有一份（老版本安装留下的）
   try {
     return require('playwright');
   } catch {
@@ -164,12 +177,58 @@ function getPlaywright(): any | null {
   }
 }
 
-function getMcpCommand(): { command: string; args: string[] } {
+/**
+ * 机器上可能存在的全局 node_modules 根目录。
+ */
+function globalPlaywrightRoots(): string[] {
+  const roots: string[] = [];
+  const push = (value: string | undefined) => {
+    const trimmed = value?.trim();
+    if (trimmed) roots.push(trimmed);
+  };
+
+  push(process.env.CLOUDCLI_PLAYWRIGHT_GLOBAL_ROOT);
+  // Windows 用户级 npm 全局目录（npm i -g --prefix %APPDATA%\npm 装的东西在这）
+  if (process.env.APPDATA) push(path.join(process.env.APPDATA, 'npm', 'node_modules'));
+  if (process.env.npm_config_prefix) push(path.join(process.env.npm_config_prefix, 'node_modules'));
+  // npm root -g 的权威值（需要 npm 在 PATH 上，拿不到就算了）
+  try {
+    push(execFileSync('npm', ['root', '-g'], { encoding: 'utf8', windowsHide: true }));
+  } catch {
+    // npm 不在 PATH —— 前面的候选仍然能用
+  }
+  push('/usr/local/lib/node_modules');
+  push('/usr/lib/node_modules');
+
+  return [...new Set(roots)];
+}
+
+/** npm 全局安装的用户级 prefix（Windows 上是 %APPDATA%\npm，装它不需要管理员）。 */
+function userNpmPrefix(): string | undefined {
+  if (process.platform !== 'win32') return undefined;
+  return process.env.APPDATA ? path.join(process.env.APPDATA, 'npm') : undefined;
+}
+
+/** 全局 playwright 的 CLI 入口（用它跑 install chromium）。 */
+function findGlobalPlaywrightCli(): string | null {
+  for (const root of globalPlaywrightRoots()) {
+    const cli = path.join(root, 'playwright', 'cli.js');
+    if (fs.existsSync(cli)) return cli;
+  }
+  return null;
+}
+
+function getMcpCommand(): { command: string; args: string[]; env?: Record<string, string> } {
   const mcpScriptPath = path.join(__dirname, 'browser-use-mcp.js');
   if (fs.existsSync(mcpScriptPath)) {
+    // 服务端跑在 Electron 里时，process.execPath 是 Electron 可执行文件。
+    // 直接 spawn 它不会以 Node 模式运行（拿不到 stdio，MCP 连接会超时）。
+    // ELECTRON_RUN_AS_NODE=1 让同一个可执行文件以纯 Node 跑起来 —— Electron 官方做法。
+    const isElectron = Boolean((process.versions as Record<string, string | undefined>).electron);
     return {
       command: process.execPath,
       args: [mcpScriptPath],
+      env: isElectron ? { ELECTRON_RUN_AS_NODE: '1' } : undefined,
     };
   }
 
@@ -319,8 +378,13 @@ async function installRuntime(): Promise<{ success: boolean; message: string }> 
   runtimeProbeCache = null;
   installPromise = (async () => {
     try {
-      lastInstallMessage = 'Installing Playwright package...';
-      await runCommand(npmCommand, ['install', '--no-save', '--no-package-lock', 'playwright']);
+      lastInstallMessage = 'Installing Playwright package (global)...';
+      // 装到用户级全局目录 —— 应用不自带 playwright，浏览器是机器级共享的。
+      // 装全局而不是装到应用目录：一份就够，也不会随重打包丢失。
+      const globalArgs = ['install', '--global', '--allow-scripts=playwright', 'playwright'];
+      const prefix = userNpmPrefix();
+      if (prefix) globalArgs.push('--prefix', prefix);
+      await runCommand(npmCommand, globalArgs);
 
       if (process.platform === 'linux') {
         lastInstallMessage = 'Installing Chromium system dependencies...';
@@ -328,7 +392,13 @@ async function installRuntime(): Promise<{ success: boolean; message: string }> 
       }
 
       lastInstallMessage = 'Installing Chromium runtime...';
-      await runCommand(npmCommand, ['exec', '--', 'playwright', 'install', 'chromium']);
+      const cli = findGlobalPlaywrightCli();
+      if (cli) {
+        await runCommand(process.execPath, [cli, 'install', 'chromium']);
+      } else {
+        // 找不到全局 CLI 就退回 npx（会临时取一份 playwright）
+        await runCommand(npmCommand, ['exec', '--yes', '--', 'playwright', 'install', 'chromium']);
+      }
 
       lastInstallMessage = 'Browser runtime installed.';
       return { success: true, message: lastInstallMessage };
@@ -519,7 +589,7 @@ export const browserUseService = {
   },
 
   async registerAgentMcp() {
-    const { command, args } = getMcpCommand();
+    const { command, args, env } = getMcpCommand();
     await Promise.all(LEGACY_MCP_SERVER_NAMES.map((name) => removeMcpServerFromAllProviders(name)));
     const results = await providerMcpService.addMcpServerToAllProviders({
       name: MCP_SERVER_NAME,
@@ -528,6 +598,7 @@ export const browserUseService = {
       command,
       args,
       env: {
+        ...(env || {}),
         CLOUDCLI_BROWSER_USE_MCP_TOKEN: getOrCreateMcpToken(),
         CLOUDCLI_BROWSER_USE_API_URL: getMcpApiUrl(),
       },
