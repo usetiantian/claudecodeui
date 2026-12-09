@@ -1,4 +1,20 @@
-' CC desktop launcher - wscript hidden window, no leftover black console.
+' ============================================================================
+' DEV-ONLY launcher. DO NOT USE TO START THE PRODUCT.
+'
+' This starts the DEVELOPMENT stack out of this repo:
+'   npm run server:dev (tsx, port 3001) + npm run client (vite, port 5173)
+'   + electron.exe from node_modules
+'
+' The PRODUCT is the INSTALLED build:
+'   %LOCALAPPDATA%\Programs\cc-desktop\CC-desktop.exe
+' started by launch-cc-installed.vbs (which _relaunch_detached.ps1 uses).
+'
+' Confusing the two is expensive: the dev stack looks identical in the
+' process list but serves a different build, and it silently replaces the
+' installed app. On 2026-12-10 that mistake was made twice in one session.
+'
+' ============================================================================
+'
 ' MUST stay pure ASCII + CRLF: cscript reads .vbs as ANSI/GBK, and UTF-8
 ' Chinese comments can swallow the following line (newline eaten as a
 ' GBK trail byte when the comment's byte run is odd). Symptom: services

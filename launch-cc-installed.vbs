@@ -1,6 +1,6 @@
 ' CC desktop installed-build launcher.
 ' Starts the INSTALLED app under %LOCALAPPDATA%\Programs\cc-desktop,
-' NOT the dev stack (launch-cc.vbs = vite + tsx + electron).
+' NOT the dev stack (launch-cc-DEV.vbs = vite + tsx + electron).
 '
 ' The exe name contains non-ASCII characters, so it is discovered by scanning
 ' the folder instead of being written literally (this file must stay pure
