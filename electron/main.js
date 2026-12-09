@@ -34,6 +34,10 @@ let localServer = null;
 let cloud = null;
 let desktopNotifications = null;
 let isQuitting = false;
+// Separate from isQuitting: that flag guards the owned-server shutdown,
+// this one tells the window manager whether an explicit quit is under way
+// (so the X button may actually close the window instead of hiding it).
+let isAppQuitting = false;
 let isRefreshingCloud = false;
 let pendingCloudConnectStartedAt = 0;
 
@@ -800,12 +804,12 @@ function registerAppEvents() {
 
     const window = desktopWindow?.getMainWindow();
     if (window) {
-      window.show();
-      window.focus();
+      desktopWindow?.showMainWindow();
     }
   });
 
   app.on('before-quit', () => {
+    isAppQuitting = true;
     desktopNotifications?.stop();
   });
 
@@ -864,6 +868,7 @@ async function createDesktopWindow() {
       updateDesktopSetting,
       copyLocalWebUrl,
       openNotificationTarget,
+      isAppQuitting: () => isAppQuitting,
     },
   });
 
@@ -899,9 +904,7 @@ function registerSingleInstance() {
 
     const window = desktopWindow?.getMainWindow();
     if (window) {
-      if (window.isMinimized()) window.restore();
-      window.show();
-      window.focus();
+      desktopWindow?.showMainWindow();
     }
   });
 

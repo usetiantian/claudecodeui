@@ -564,27 +564,34 @@ export class DesktopWindowManager {
     if (!this.tray) return;
     const localState = this.getLocalState();
 
+    // The tray is the primary surface now that closing the window only
+    // hides it, so every entry has to read as Chinese.
     const template = [
       {
-        label: 'Local',
+        label: '显示主窗口',
+        click: () => this.showMainWindow(),
+      },
+      { type: 'separator' },
+      {
+        label: '本地',
         submenu: [
           {
-            label: localState.localServerRunning ? 'Open Local CC' : 'Start Local CC',
+            label: localState.localServerRunning ? '打开本地 CC' : '启动本地 CC',
             click: () => void this.actions.openLocalInDesktop().catch((error) => this.actions.showError('Could not open local CC', error)),
           },
           {
-            label: 'Open Local in Browser',
+            label: '在浏览器中打开本地',
             click: () => void this.actions.openLocalWebUi().catch((error) => this.actions.showError('Could not open local web UI', error)),
           },
           {
-            label: 'Copy Local URL',
+            label: '复制本地地址',
             click: () => void this.actions.copyLocalWebUrl().catch((error) => this.actions.showError('Could not copy local web URL', error)),
           },
         ],
       },
       { type: 'separator' },
       {
-        label: `Quit ${this.appName}`,
+        label: `退出${this.appName}`,
         role: 'quit',
       },
     ];
@@ -644,19 +651,23 @@ export class DesktopWindowManager {
     });
   }
 
+  // Bring the main window back from wherever it is: minimized (isVisible()
+  // still true, so focus() alone would leave it minimized and the click
+  // looks like it did nothing), hidden to the tray, or plainly visible.
+  showMainWindow() {
+    const win = this.mainWindow;
+    if (!win || win.isDestroyed()) return false;
+    if (win.isMinimized()) win.restore();
+    if (!win.isVisible()) win.show();
+    win.focus();
+    return true;
+  }
+
   createTray() {
     if (this.tray) return;
     this.tray = new Tray(this.getTrayImage());
     this.tray.on('click', () => {
-      if (!this.mainWindow) return;
-      // A minimized window still reports isVisible() true, so focusing it
-      // alone leaves it minimized and the click looks like it did nothing.
-      if (this.mainWindow.isMinimized()) this.mainWindow.restore();
-      if (this.mainWindow.isVisible()) {
-        this.mainWindow.focus();
-      } else {
-        this.mainWindow.show();
-      }
+      this.showMainWindow();
     });
     this.buildTrayMenu();
   }
@@ -692,6 +703,18 @@ export class DesktopWindowManager {
     this.mainWindow.once('ready-to-show', () => {
       this.mainWindow?.show();
       this.mainWindow?.focus();
+    });
+
+    // Closing the window (the X button) hides it to the tray instead of
+    // quitting. The app was dying on X, so the desktop chat looked like it
+    // "never started" - the backend kept serving while the window was
+    // gone, and the next message went nowhere. A real exit now only
+    // happens through the tray's quit entry (role: 'quit' -> app.quit ->
+    // before-quit flips isAppQuitting).
+    this.mainWindow.on('close', (event) => {
+      if (this.actions?.isAppQuitting?.()) return;
+      event.preventDefault();
+      this.mainWindow?.hide();
     });
 
     this.mainWindow.webContents.setWindowOpenHandler(({ url }) => {
