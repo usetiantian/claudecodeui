@@ -1017,7 +1017,7 @@ export function readProviderSkillMarkdownDefinitionFromContent(
  * character where the original characters were, and those bytes cannot be
  * recovered — showing them renders as garbage diamonds in the session list.
  */
-export function normalizeSessionName(rawValue: string | undefined, fallback: string): string {
+export function normalizeSessionName(rawValue: string | null | undefined, fallback: string): string {
   const normalized = (rawValue ?? '').replace(/\s+/g, ' ').trim();
   if (!normalized || normalized.includes('�')) {
     return fallback;
