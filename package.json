@@ -1,6 +1,6 @@
 {
   "name": "cc-desktop-zhangkai",
-  "version": "1.37.12",
+  "version": "1.0.0",
   "productName": "CC桌面端",
   "desktopName": "cc.desktop.zhangkai.desktop",
   "description": "张凯本地私有版 CC 桌面端 — 基于 siteboon/claudecodeui (MIT) 深度定制",
@@ -66,10 +66,10 @@
     "update:platform": "./update-platform.sh"
   },
   "build": {
-    "appId": "ai.cloudcli.desktop",
-    "productName": "CloudCLI",
+    "appId": "com.zhangkai.ccdesktop",
+    "productName": "CC桌面端",
     "asar": false,
-    "artifactName": "cloudcli-desktop-${version}-${os}-${arch}.${ext}",
+    "artifactName": "CC桌面端-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release/desktop"
     },
@@ -88,9 +88,9 @@
     ],
     "protocols": [
       {
-        "name": "CloudCLI",
+        "name": "CC桌面端",
         "schemes": [
-          "cloudcli"
+          "ccdesktop"
         ]
       }
     ],
@@ -102,42 +102,42 @@
         "dmg"
       ],
       "extendInfo": {
-        "CFBundleName": "CloudCLI",
-        "CFBundleDisplayName": "CloudCLI",
+        "CFBundleName": "CC桌面端",
+        "CFBundleDisplayName": "CC桌面端",
         "CFBundleURLTypes": [
           {
-            "CFBundleURLName": "CloudCLI",
+            "CFBundleURLName": "CC桌面端",
             "CFBundleURLSchemes": [
-              "cloudcli"
+              "ccdesktop"
             ]
           }
         ]
       }
     },
     "win": {
-      "icon": "electron/assets/logo-windows.ico",
+      "icon": "public/cc-icon.ico",
       "target": [
         "nsis"
       ]
     },
     "nsis": {
-      "installerIcon": "electron/assets/logo-windows.ico",
-      "uninstallerIcon": "electron/assets/logo-windows.ico"
+      "installerIcon": "public/cc-icon.ico",
+      "uninstallerIcon": "public/cc-icon.ico"
     },
     "linux": {
       "icon": "electron/assets/icons",
       "category": "Development",
-      "maintainer": "Siteboon AI B.V. <simos@siteboon.ai>",
-      "vendor": "Siteboon AI B.V.",
-      "synopsis": "A web-based UI for Claude Code CLI",
-      "executableName": "cloudcli-desktop",
+      "maintainer": "张凯 <87999130@qq.com>",
+      "vendor": "张凯",
+      "synopsis": "本机私有版 · 本地 AI 工作台",
+      "executableName": "cc-desktop",
       "syncDesktopName": true,
       "target": [
         "deb"
       ]
     },
     "deb": {
-      "packageName": "cloudcli-desktop",
+      "packageName": "cc-desktop",
       "depends": [
         "libgtk-3-0",
         "libnotify4",

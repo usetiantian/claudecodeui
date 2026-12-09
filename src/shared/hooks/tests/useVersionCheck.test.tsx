@@ -6,8 +6,12 @@ import { renderHook, waitFor } from '@testing-library/react';
 // and production builds.
 const { appVersionRef } = vi.hoisted(() => ({ appVersionRef: { current: '' } }));
 
+// A getter, not a snapshot: the hook reads APP_VERSION when it evaluates
+// restartRequired, and each test wants a different baked-in version.
 vi.mock('@/shared/constants', () => ({
-  APP_VERSION: appVersionRef.current,
+  get APP_VERSION() {
+    return appVersionRef.current;
+  },
 }));
 
 const mockFetch = (routes: Record<string, unknown>) => {
@@ -34,60 +38,60 @@ describe('useVersionCheck', () => {
     vi.unstubAllGlobals();
   });
 
-  it('does not report an update when the running version equals the latest release', async () => {
+  it('never reports an update - this build has a frozen version', async () => {
     mockFetch({
-      '/health': { installMode: 'git', version: '1.37.12' },
-      'releases/latest': { tag_name: 'v1.37.12', name: 'v1.37.12' },
+      '/health': { installMode: 'git', version: '1.0.0' },
     });
 
     const useVersionCheck = await loadHook();
-    const { result } = renderHook(() => useVersionCheck('siteboon', 'claudecodeui'));
+    const { result } = renderHook(() => useVersionCheck());
 
-    await waitFor(() => expect(result.current.latestVersion).toBe('1.37.12'));
-    await waitFor(() => expect(result.current.currentVersion).toBe('1.37.12'));
+    await waitFor(() => expect(result.current.currentVersion).toBe('1.0.0'));
     expect(result.current.updateAvailable).toBe(false);
+    expect(result.current.latestVersion).toBeNull();
+    expect(result.current.releaseInfo).toBeNull();
   });
 
-  it('reports an update when the latest release is newer than the running version', async () => {
+  it('never reaches the network - only the local health endpoint is read', async () => {
     mockFetch({
-      '/health': { installMode: 'git', version: '1.37.10' },
-      'releases/latest': { tag_name: 'v1.37.12', name: 'v1.37.12' },
+      '/health': { installMode: 'git', version: '1.0.0' },
     });
 
     const useVersionCheck = await loadHook();
-    const { result } = renderHook(() => useVersionCheck('siteboon', 'claudecodeui'));
+    const { result } = renderHook(() => useVersionCheck());
 
-    await waitFor(() => expect(result.current.updateAvailable).toBe(true));
-    expect(result.current.latestVersion).toBe('1.37.12');
-    expect(result.current.currentVersion).toBe('1.37.10');
+    await waitFor(() => expect(result.current.currentVersion).toBe('1.0.0'));
+    const urls = (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.map(
+      (call) => String(call[0]),
+    );
+    expect(urls.length).toBeGreaterThan(0);
+    expect(urls.every((url) => url.includes('/health'))).toBe(true);
   });
 
   it('never claims an update when no version can be determined', async () => {
     mockFetch({
       '/health': { installMode: 'git' },
-      'releases/latest': { tag_name: 'v1.37.12', name: 'v1.37.12' },
     });
 
     const useVersionCheck = await loadHook();
-    const { result } = renderHook(() => useVersionCheck('siteboon', 'claudecodeui'));
+    const { result } = renderHook(() => useVersionCheck());
 
-    await waitFor(() => expect(result.current.latestVersion).toBe('1.37.12'));
-    expect(result.current.currentVersion).toBe('');
+    await waitFor(() => expect(result.current.currentVersion).toBe(''));
     expect(result.current.updateAvailable).toBe(false);
     expect(result.current.restartRequired).toBe(false);
   });
 
   it('uses the server version over a stale baked-in bundle version', async () => {
-    appVersionRef.current = '1.37.10';
+    appVersionRef.current = '1.0.0';
     mockFetch({
-      '/health': { installMode: 'git', version: '1.37.12' },
-      'releases/latest': { tag_name: 'v1.37.12', name: 'v1.37.12' },
+      '/health': { installMode: 'git', version: '1.0.1' },
     });
 
     const useVersionCheck = await loadHook();
-    const { result } = renderHook(() => useVersionCheck('siteboon', 'claudecodeui'));
+    const { result } = renderHook(() => useVersionCheck());
 
-    await waitFor(() => expect(result.current.currentVersion).toBe('1.37.12'));
+    await waitFor(() => expect(result.current.currentVersion).toBe('1.0.1'));
+    expect(result.current.restartRequired).toBe(true);
     expect(result.current.updateAvailable).toBe(false);
   });
 });

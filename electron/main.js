@@ -871,8 +871,11 @@ async function createDesktopWindow() {
   desktopWindow.configurePermissions();
   await desktopWindow.createWindow();
 
-  // 张凯定制：dev 模式启动直达本地聊天界面，跳过 launcher（DSH 式开箱即聊）
-  if (process.env.ELECTRON_DEV_URL) {
+  // 张凯定制：启动直达本地聊天界面，跳过 launcher（DSH 式开箱即聊）。
+  // dev 用 ELECTRON_DEV_URL 指到 vite；打包版没有这个变量，改用 localOnly 判定，
+  // 否则打包后会落到 launcher 页 —— 那是上游云端的 mock 账号数据。
+  const isLocalOnly = process.env.CC_DESKTOP_ALLOW_CLOUD !== '1';
+  if (process.env.ELECTRON_DEV_URL || isLocalOnly) {
     try {
       await openLocalInDesktop();
     } catch (error) {

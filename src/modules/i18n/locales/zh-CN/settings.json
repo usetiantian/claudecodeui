@@ -933,18 +933,7 @@
     "unknownError": "未知错误"
   },
   "about": {
-    "tagline": "开源 AI 编程助手界面",
-    "starOnGitHub": "在 GitHub 上点亮 Star",
-    "docs": "文档",
-    "hostedTitle": "托管版（上游功能，本机版未启用）",
-    "hostedDescription": "团队协作、共享 MCP 配置、跨环境设置同步，以及托管基础设施。",
-    "learnMore": "了解更多",
-    "proFeaturesTitle": "Pro 功能（上游功能，本机版未启用）",
-    "syncSettingsTitle": "设置同步",
-    "syncSettingsDescription": "在所有环境中同步您的偏好设置、MCP 配置和主题。",
-    "teamManagementTitle": "团队管理",
-    "teamManagementDescription": "为团队提供多用户支持、基于角色的访问控制和共享项目。",
-    "licensed": "采用 AGPL-3.0 许可证",
-    "proCta": "本机私有版专享"
+    "tagline": "本机私有版 · 本地 AI 工作台",
+    "licensed": "基于 siteboon/claudecodeui（AGPL-3.0）修改，本机私有使用"
   }
 }
