@@ -11,12 +11,17 @@ Set shell = CreateObject("WScript.Shell")
 base = fso.GetParentFolderName(WScript.ScriptFullName)
 shell.CurrentDirectory = base
 
-' findstr exit codes: 0 = match found (frontend already up), 1 = no match.
-' Start services only when 5173 is NOT listening (probe <> 0).
-probe = shell.Run("cmd /c netstat -ano | findstr /C:""LISTENING"" | findstr /C:"":5173 """, 0, True)
+' findstr exit codes: 0 = match found (port already listening), 1 = no match.
+' Probe each port separately so a dead backend is detected even when the
+' frontend is still up. ":5173 " (colon + trailing space) avoids PID matches.
+probe = shell.Run("cmd /c netstat -ano | findstr /C:""LISTENING"" | findstr /C:"":3001 """, 0, True)
 If probe <> 0 Then
   shell.Run "cmd /c npm run server:dev > server.log 2>&1", 0, False
-  WScript.Sleep 7000
+  WScript.Sleep 8000
+End If
+
+probe = shell.Run("cmd /c netstat -ano | findstr /C:""LISTENING"" | findstr /C:"":5173 """, 0, True)
+If probe <> 0 Then
   shell.Run "cmd /c npm run client > client.log 2>&1", 0, False
   WScript.Sleep 9000
 End If
