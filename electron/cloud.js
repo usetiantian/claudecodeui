@@ -27,29 +27,32 @@ function decryptSecret(record) {
 }
 
 export class CloudController {
-  constructor({ storePath, controlPlaneUrl, callbackUrl, onChange }) {
+  constructor({ storePath, controlPlaneUrl, callbackUrl, onChange, localOnly = true }) {
     this.storePath = storePath;
     this.controlPlaneUrl = controlPlaneUrl;
     this.callbackUrl = callbackUrl;
     this.onChange = onChange;
+    // 张凯定制：本地私有版默认完全离线，不连上游云端账号体系。
+    this.localOnly = localOnly;
     this.cloudAccount = null;
     this.cloudEnvironments = [];
     this.authState = 'logged_out';
   }
 
   getAccount() {
-    return this.cloudAccount;
+    return this.localOnly ? null : this.cloudAccount;
   }
 
   getAuthState() {
-    return this.authState;
+    return this.localOnly ? 'logged_out' : this.authState;
   }
 
   getEnvironments() {
-    return this.cloudEnvironments;
+    return this.localOnly ? [] : this.cloudEnvironments;
   }
 
   getEnvironmentUrl(environment) {
+    if (this.localOnly) return environment?.access_url || '';
     return environment.access_url || `https://${environment.subdomain}.cloudcli.ai`;
   }
 
@@ -70,6 +73,11 @@ export class CloudController {
   }
 
   async loadCloudAccount() {
+    if (this.localOnly) {
+      this.cloudAccount = null;
+      this.authState = 'logged_out';
+      return this.cloudAccount;
+    }
     try {
       const raw = await fs.readFile(this.storePath, 'utf8');
       const stored = JSON.parse(raw);
@@ -149,6 +157,10 @@ export class CloudController {
   }
 
   async cloudApi(pathname, options = {}) {
+    // 张凯定制：本地模式一律不联网，避免任何请求打到上游云端。
+    if (this.localOnly) {
+      throw new Error('本地模式已禁用云端功能（CC 桌面端 本机私有版）。');
+    }
     if (!this.cloudAccount?.apiKey) {
       throw new Error('Connect your CloudCLI account first.');
     }

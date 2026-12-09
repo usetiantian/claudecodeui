@@ -1,5 +1,8 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, session, shell } from 'electron';
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,11 +14,11 @@ import { TabsController } from './tabs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const APP_NAME = 'CloudCLI';
-const APP_USER_MODEL_ID = 'ai.cloudcli.desktop';
-const CALLBACK_PROTOCOL = 'cloudcli';
+const APP_NAME = 'CC 桌面端';
+const APP_USER_MODEL_ID = 'cc.desktop.zhangkai';
+const CALLBACK_PROTOCOL = 'ccdesktop';
 const CALLBACK_URL = `${CALLBACK_PROTOCOL}://auth/callback`;
-const CLOUDCLI_CONTROL_PLANE_URL = process.env.CLOUDCLI_CONTROL_PLANE_URL || 'https://cloudcli.ai';
+const CLOUDCLI_CONTROL_PLANE_URL = process.env.CLOUDCLI_CONTROL_PLANE_URL || 'http://127.0.0.1:9';
 const REMOTE_START_TIMEOUT_MS = 30000;
 const AUTH_CALLBACK_TTL_MS = 10 * 60 * 1000;
 
@@ -50,6 +53,9 @@ function getWindowIconPath() {
   if (process.platform === 'darwin') {
     return path.join(getAppRoot(), 'electron', 'assets', 'logo-macos.png');
   }
+  // 张凯定制：用自有 CC 图标，不再用上游 logo。
+  const own = path.join(getAppRoot(), 'public', 'cc-icon.png');
+  if (fs.existsSync(own)) return own;
   return path.join(getAppRoot(), 'public', 'logo-512.png');
 }
 
@@ -74,6 +80,11 @@ function getRunningEnvironmentUrls() {
 
 function getDisplayTargetName() {
   return activeTarget?.name || APP_NAME;
+}
+
+// 张凯定制：本地模式不连云账号，用机器标识生成稳定设备号（仅本机使用，不外发）。
+function localDeviceId() {
+  return crypto.createHash('sha256').update(`${os.hostname()}|${os.platform()}`).digest('hex').slice(0, 32);
 }
 
 function getCloudState() {
@@ -904,7 +915,7 @@ async function bootstrap() {
   app.setAboutPanelOptions({
     applicationName: APP_NAME,
     applicationVersion: app.getVersion(),
-    copyright: 'CloudCLI',
+    copyright: '本机私有版 · 张凯定制',
   });
 
   localServer = new LocalServerController({
@@ -919,15 +930,19 @@ async function bootstrap() {
     controlPlaneUrl: CLOUDCLI_CONTROL_PLANE_URL,
     callbackUrl: CALLBACK_URL,
     onChange: syncDesktopState,
+    // 张凯定制：默认纯本地离线，不连上游云端账号/远程环境。
+    // 置 CC_DESKTOP_ALLOW_CLOUD=1 可临时恢复云端功能。
+    localOnly: process.env.CC_DESKTOP_ALLOW_CLOUD !== '1',
   });
   desktopNotifications = new DesktopNotificationsController({
     settingsPath: getDesktopNotificationsSettingsPath(),
     appVersion: app.getVersion(),
     appName: APP_NAME,
-    getDeviceId: () => cloud.getAccount()?.deviceId || '',
-    getAccountEmail: () => cloud.getAccount()?.email || null,
+    // 张凯定制：本地模式不连云账号，设备号用本机稳定标识，账号/密钥一律留空。
+    getDeviceId: () => localDeviceId(),
+    getAccountEmail: () => null,
     getRunningEnvironmentUrls,
-    getApiKey: () => cloud.getAccount()?.apiKey || '',
+    getApiKey: () => '',
     getAuthToken: getEnvironmentAuthToken,
     getIconPath: getWindowIconPath,
     openNotificationTarget,

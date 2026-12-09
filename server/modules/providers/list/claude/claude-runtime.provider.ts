@@ -13,7 +13,7 @@
  */
 
 import crypto from 'crypto';
-import { promises as fs, readFileSync } from 'fs';
+import { promises as fs, readFileSync, existsSync } from 'fs';
 import os from 'os';
 import path from 'path';
 
@@ -440,15 +440,32 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
   // 张凯定制：按模型前缀自动路由到各家官方 anthropic 端点（key 存 data/*.key，不进 git）。
   // ⚠️ 必须走 --settings 参数注入 env：本机 ~/.claude/settings.json 有整块 env（智谱端点），
   // 其优先级压过进程环境变量（2026-12-09 实测 1211 实锤）；--settings 是 CLI 参数级，能压过用户设置。
+  // 钥匙路径不能依赖 process.cwd()：服务器可能被从任意目录拉起（实测双击启动时 cwd 不稳）。
+  // 策略：从本文件所在位置向上找到含 data/ 的项目根，找不到再退回 cwd。
+  const resolveKeyPath = (keyFile: string): string => {
+    const cwdCandidate = path.join(process.cwd(), 'data', keyFile);
+    if (existsSync(cwdCandidate)) return cwdCandidate;
+    let dir = __dirname;
+    for (let i = 0; i < 8; i++) {
+      const candidate = path.join(dir, 'data', keyFile);
+      if (existsSync(candidate)) return candidate;
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+    return cwdCandidate;
+  };
+
   const MODEL_ROUTES: Array<{ prefix: string; base: string; keyFile: string }> = [
     { prefix: 'deepseek', base: 'https://api.deepseek.com/anthropic', keyFile: 'deepseek.key' },
     { prefix: 'MiniMax', base: 'https://api.minimax.cn/anthropic', keyFile: 'minimax.key' },
+    { prefix: 'glm', base: 'https://open.bigmodel.cn/api/anthropic', keyFile: 'zhipu.key' },
   ];
   if (typeof sdkOptions.model === 'string') {
     for (const route of MODEL_ROUTES) {
       if (!sdkOptions.model.startsWith(route.prefix)) continue;
       try {
-        const key = readFileSync(path.join(process.cwd(), 'data', route.keyFile), 'utf8').trim();
+        const key = readFileSync(resolveKeyPath(route.keyFile), 'utf8').trim();
         if (key) {
           const routeEnv = { ANTHROPIC_BASE_URL: route.base, ANTHROPIC_AUTH_TOKEN: key };
           sdkOptions.extraArgs = { ...(sdkOptions.extraArgs || {}), settings: JSON.stringify({ env: routeEnv }) };

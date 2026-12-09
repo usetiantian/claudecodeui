@@ -1,13 +1,14 @@
 {
-  "name": "@cloudcli-ai/cloudcli",
+  "name": "cc-desktop-zhangkai",
   "version": "1.37.12",
-  "productName": "CloudCLI",
-  "desktopName": "ai.cloudcli.desktop.desktop",
-  "description": "A web-based UI for Claude Code CLI",
+  "productName": "CC桌面端",
+  "desktopName": "cc.desktop.zhangkai.desktop",
+  "description": "张凯本地私有版 CC 桌面端 — 基于 siteboon/claudecodeui (MIT) 深度定制",
   "type": "module",
   "main": "dist-server/server/index.js",
   "bin": {
-    "cloudcli": "dist-server/server/modules/cli/cli.js"
+    "cloudcli": "dist-server/server/modules/cli/cli.js",
+    "cc-desktop": "dist-server/server/modules/cli/cli.js"
   },
   "files": [
     "electron/",
@@ -19,13 +20,13 @@
     "scripts/",
     "README.md"
   ],
-  "homepage": "https://cloudcli.ai",
+  "homepage": "http://127.0.0.1:5173",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/siteboon/claudecodeui.git"
+    "url": "git+https://github.com/usetiantian/zhangkai.git"
   },
   "bugs": {
-    "url": "https://github.com/siteboon/claudecodeui/issues"
+    "url": "http://127.0.0.1:5173"
   },
   "scripts": {
     "dev": "concurrently --kill-others \"npm run server:dev\" \"npm run client\"",
