@@ -258,7 +258,7 @@ async function copyDiagnostics() {
   await dialog.showMessageBox(desktopWindow?.getMainWindow() || undefined, {
     type: 'info',
     title: 'Diagnostics copied',
-    message: 'CloudCLI desktop diagnostics were copied to the clipboard.',
+    message: '诊断信息已复制到剪贴板。',
   });
 }
 
@@ -270,7 +270,7 @@ async function refreshCloudEnvironments({ showErrors = false } = {}) {
   } catch (error) {
     const authState = cloud.getAuthState();
     if (authState === 'expired') {
-      const expiredError = new Error('Your CloudCLI session expired. Reconnect your account.');
+      const expiredError = new Error('登录状态已过期，请重新连接。');
       if (showErrors) {
         await showError('CloudCLI login required', expiredError);
         return [];
