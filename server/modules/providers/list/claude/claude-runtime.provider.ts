@@ -437,7 +437,9 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
   sdkOptions.disallowedTools = settings.disallowedTools || [];
 
   sdkOptions.model = options.model || CLAUDE_PREDEFINED_MODELS.DEFAULT;
-  // 张凯定制：按模型前缀自动路由到各家官方 anthropic 端点（key 存 data/*.key，不进 git）
+  // 张凯定制：按模型前缀自动路由到各家官方 anthropic 端点（key 存 data/*.key，不进 git）。
+  // ⚠️ 必须走 --settings 参数注入 env：本机 ~/.claude/settings.json 有整块 env（智谱端点），
+  // 其优先级压过进程环境变量（2026-12-09 实测 1211 实锤）；--settings 是 CLI 参数级，能压过用户设置。
   const MODEL_ROUTES: Array<{ prefix: string; base: string; keyFile: string }> = [
     { prefix: 'deepseek', base: 'https://api.deepseek.com/anthropic', keyFile: 'deepseek.key' },
     { prefix: 'MiniMax', base: 'https://api.minimax.cn/anthropic', keyFile: 'minimax.key' },
@@ -448,12 +450,9 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
       try {
         const key = readFileSync(path.join(process.cwd(), 'data', route.keyFile), 'utf8').trim();
         if (key) {
-          sdkOptions.env = {
-            ...sdkOptions.env,
-            ANTHROPIC_BASE_URL: route.base,
-            ANTHROPIC_AUTH_TOKEN: key,
-            ANTHROPIC_MODEL: sdkOptions.model,
-          };
+          const routeEnv = { ANTHROPIC_BASE_URL: route.base, ANTHROPIC_AUTH_TOKEN: key };
+          sdkOptions.extraArgs = { ...(sdkOptions.extraArgs || {}), settings: JSON.stringify({ env: routeEnv }) };
+          sdkOptions.env = { ...sdkOptions.env, ...routeEnv };
         }
       } catch { /* key 缺失 → 沿用默认端点 */ }
       break;
