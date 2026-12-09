@@ -12,7 +12,8 @@ type ShimmerProps = {
  * Streaming placeholder text with a static highlight.
  *
  * The highlight is a second copy of the text painted with a gradient that is
- * bright in the middle and fades at the edges.
+ * bright in the middle and softer at the edges — but never fully transparent,
+ * or the first and last characters fade out and the text reads as truncated.
  *
  * Why it does not animate: every animated variant measured expensive
  * (2026-12-09, this machine, in a live session):
@@ -31,7 +32,7 @@ export const Shimmer = React.memo<ShimmerProps>(({ children, className, as: Comp
       <span className="invisible">{children}</span>
       <span aria-hidden="true" className="shimmer-highlight absolute inset-0 overflow-hidden">
         <span
-          className="bg-[linear-gradient(90deg,transparent_33%,hsl(var(--foreground))_50%,transparent_67%)] bg-[length:200%_100%] bg-clip-text text-transparent"
+          className="bg-[linear-gradient(90deg,hsl(var(--foreground)/0.55)_0%,hsl(var(--foreground))_50%,hsl(var(--foreground)/0.55)_100%)] bg-[length:200%_100%] bg-[position:50%_50%] bg-clip-text text-transparent"
         >
           {children}
         </span>
