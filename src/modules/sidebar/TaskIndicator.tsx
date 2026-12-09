@@ -48,8 +48,8 @@ const getIndicatorConfig = (status: TaskIndicatorStatus): IndicatorConfig => {
       icon: CheckCircle,
       colorClassName: 'text-green-500 dark:text-green-400',
       backgroundClassName: 'bg-green-50 dark:bg-green-950',
-      label: 'TaskMaster Ready',
-      title: 'TaskMaster fully configured with MCP server',
+      label: 'TaskMaster 已就绪',
+      title: 'TaskMaster 已配置完成，MCP 服务已就绪',
     };
   }
 
@@ -58,8 +58,8 @@ const getIndicatorConfig = (status: TaskIndicatorStatus): IndicatorConfig => {
       icon: Settings,
       colorClassName: 'text-blue-500 dark:text-blue-400',
       backgroundClassName: 'bg-blue-50 dark:bg-blue-950',
-      label: 'TaskMaster Init',
-      title: 'TaskMaster initialized, MCP server needs setup',
+      label: '初始化 TaskMaster',
+      title: 'TaskMaster 已初始化，MCP 服务仍需配置',
     };
   }
 
@@ -68,8 +68,8 @@ const getIndicatorConfig = (status: TaskIndicatorStatus): IndicatorConfig => {
       icon: AlertCircle,
       colorClassName: 'text-amber-500 dark:text-amber-400',
       backgroundClassName: 'bg-amber-50 dark:bg-amber-950',
-      label: 'MCP Ready',
-      title: 'MCP server configured, TaskMaster needs initialization',
+      label: 'MCP 已就绪',
+      title: 'MCP 服务已配置，TaskMaster 仍需初始化',
     };
   }
 
@@ -77,8 +77,8 @@ const getIndicatorConfig = (status: TaskIndicatorStatus): IndicatorConfig => {
     icon: X,
     colorClassName: 'text-gray-400 dark:text-gray-500',
     backgroundClassName: 'bg-gray-50 dark:bg-gray-900',
-    label: 'No TaskMaster',
-    title: 'TaskMaster not configured',
+    label: '未配置 TaskMaster',
+    title: 'TaskMaster 未配置',
   };
 };
 

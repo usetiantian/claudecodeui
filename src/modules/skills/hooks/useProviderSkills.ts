@@ -275,7 +275,7 @@ export function useProviderSkills({ selectedProvider, currentProjects }: UseProv
       nextSkills = mergeSkills(nextSkills, globalSkills);
       setSkills(nextSkills);
     } catch (error) {
-      firstError = error instanceof Error ? error.message : 'Failed to load skills';
+      firstError = error instanceof Error ? error.message : '加载技能失败';
     }
 
     if (activeLoadIdRef.current !== loadId) {
@@ -304,7 +304,7 @@ export function useProviderSkills({ selectedProvider, currentProjects }: UseProv
         nextSkills = mergeSkills(nextSkills, projectSkills);
         setSkills(nextSkills);
       } catch (error) {
-        firstError = firstError || (error instanceof Error ? error.message : 'Failed to load skills');
+        firstError = firstError || (error instanceof Error ? error.message : '加载技能失败');
       }
     }));
 

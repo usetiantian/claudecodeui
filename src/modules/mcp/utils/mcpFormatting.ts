@@ -76,7 +76,7 @@ export const getProjectPath = (project: { fullPath?: string; path?: string }): s
 );
 
 export const getErrorMessage = (error: unknown): string => (
-  error instanceof Error ? error.message : 'Unknown error'
+  error instanceof Error ? error.message : '未知错误'
 );
 
 const assertSupportedTransport = (

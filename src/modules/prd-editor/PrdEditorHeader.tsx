@@ -100,7 +100,7 @@ export default function PrdEditorHeader({
                   value={fileName}
                   onChange={(event) => onFileNameChange(event.target.value)}
                   className="min-w-0 flex-1 border-none bg-transparent text-base font-medium text-gray-900 placeholder-gray-400 outline-none dark:text-white dark:placeholder-gray-500 sm:text-sm"
-                  placeholder="Enter PRD filename"
+                  placeholder="输入 PRD 文件名"
                   maxLength={100}
                 />
                 <span className="ml-1 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
@@ -111,7 +111,7 @@ export default function PrdEditorHeader({
               <button
                 onClick={() => fileNameInputRef.current?.focus()}
                 className="p-1 text-gray-400 transition-colors hover:text-purple-600 dark:hover:text-purple-400"
-                title="Focus filename input"
+                title="聚焦文件名输入框"
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -158,7 +158,7 @@ export default function PrdEditorHeader({
         />
 
         <HeaderIconButton
-          title="Toggle theme"
+          title="切换主题"
           onClick={onToggleTheme}
           icon={
             isDarkMode ? (
@@ -170,7 +170,7 @@ export default function PrdEditorHeader({
         />
 
         <HeaderIconButton
-          title="Download PRD"
+          title="下载 PRD"
           onClick={onDownload}
           icon={<Download className="h-5 w-5 md:h-4 md:w-4" />}
         />
@@ -182,10 +182,10 @@ export default function PrdEditorHeader({
             'px-3 py-2 rounded-md disabled:opacity-50 flex items-center gap-2 transition-colors text-sm font-medium text-white min-h-[44px] md:min-h-0',
             'bg-purple-600 hover:bg-purple-700',
           )}
-          title="Generate tasks from PRD content"
+          title="根据 PRD 内容生成任务"
         >
           <Sparkles className="h-4 w-4" />
-          <span className="hidden md:inline">Generate Tasks</span>
+          <span className="hidden md:inline">生成任务</span>
         </button>
 
         <button
@@ -201,7 +201,7 @@ export default function PrdEditorHeader({
               <svg className="h-5 w-5 md:h-4 md:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              <span className="hidden sm:inline">Saved!</span>
+              <span className="hidden sm:inline">已保存！</span>
             </>
           ) : (
             <>
@@ -220,7 +220,7 @@ export default function PrdEditorHeader({
         </button>
 
         <HeaderIconButton
-          title="Close"
+          title="关闭"
           onClick={onClose}
           icon={<X className="h-6 w-6 md:h-4 md:w-4" />}
         />

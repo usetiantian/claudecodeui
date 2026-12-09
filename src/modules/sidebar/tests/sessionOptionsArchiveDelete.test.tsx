@@ -46,7 +46,7 @@ const optionsProps = (
 
 const openMenu = async () => {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Session options for Session one' }));
+    fireEvent.click(screen.getByRole('button', { name: '会话选项：Session one' }));
   });
 };
 
@@ -54,8 +54,8 @@ test('the desktop menu offers archive and delete as separate items', async () =>
   render(<SessionOptions {...optionsProps()} />);
   await openMenu();
 
-  const archive = screen.getByRole('menuitem', { name: /Archive session/ });
-  const remove = screen.getByRole('menuitem', { name: /Delete session/ });
+  const archive = screen.getByRole('menuitem', { name: /归档会话/ });
+  const remove = screen.getByRole('menuitem', { name: /删除会话/ });
   assert.equal(screen.queryByRole('menuitem', { name: /Archive or delete/ }), null);
   // Only delete is styled as destructive.
   assert.ok(!/red/.test(archive.className));
@@ -68,12 +68,12 @@ test('archive archives directly and delete asks for the permanent delete', async
   render(<SessionOptions {...optionsProps({ onArchiveSession, onDeleteSession })} />);
 
   await openMenu();
-  fireEvent.click(screen.getByRole('menuitem', { name: /Archive session/ }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /归档会话/ }));
   assert.deepEqual(onArchiveSession.mock.calls, [['session-1']]);
   assert.equal(onDeleteSession.mock.calls.length, 0);
 
   await openMenu();
-  fireEvent.click(screen.getByRole('menuitem', { name: /Delete session/ }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /删除会话/ }));
   assert.deepEqual(onDeleteSession.mock.calls, [['session-1', 'Session one']]);
   assert.equal(onArchiveSession.mock.calls.length, 1);
 });
@@ -82,6 +82,6 @@ test('a running session offers neither archive nor delete', async () => {
   render(<SessionOptions {...optionsProps({ isProcessing: true })} />);
   await openMenu();
 
-  assert.equal(screen.queryByRole('menuitem', { name: /Archive session/ }), null);
-  assert.equal(screen.queryByRole('menuitem', { name: /Delete session/ }), null);
+  assert.equal(screen.queryByRole('menuitem', { name: /归档会话/ }), null);
+  assert.equal(screen.queryByRole('menuitem', { name: /删除会话/ }), null);
 });

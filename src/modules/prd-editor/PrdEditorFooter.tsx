@@ -28,10 +28,10 @@ export default function PrdEditorFooter({ content }: PrdEditorFooterProps) {
         <span>Lines: {stats.lines}</span>
         <span>Characters: {stats.characters}</span>
         <span>Words: {stats.words}</span>
-        <span>Format: Markdown</span>
+        <span>格式：Markdown</span>
       </div>
 
-      <div className="text-sm text-gray-500 dark:text-gray-400">Press Ctrl+S to save and Esc to close</div>
+      <div className="text-sm text-gray-500 dark:text-gray-400">按 Ctrl+S 保存，Esc 关闭</div>
     </div>
   );
 }

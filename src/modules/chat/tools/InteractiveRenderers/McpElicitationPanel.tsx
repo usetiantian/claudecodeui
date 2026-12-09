@@ -219,10 +219,10 @@ const toSentString = (
 };
 
 const FORMAT_ERRORS: Record<string, { key: string; text: string }> = {
-  email: { key: 'notAnEmail', text: 'Enter an email address' },
-  uri: { key: 'notAUri', text: 'Enter a full address, such as https://example.com' },
-  date: { key: 'notADate', text: 'Enter a date' },
-  'date-time': { key: 'notADateTime', text: 'Enter a date and time' },
+  email: { key: 'notAnEmail', text: '请输入邮箱地址' },
+  uri: { key: 'notAUri', text: '请输入完整地址，例如 https://example.com' },
+  date: { key: 'notADate', text: '请输入日期' },
+  'date-time': { key: 'notADateTime', text: '请输入日期和时间' },
 };
 
 /** Only http(s) links get an Open button; anything else (`javascript:` above all) is shown as text. */

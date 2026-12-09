@@ -48,7 +48,7 @@ const agentConfig: Record<AgentProvider, AgentVisualConfig> = {
   },
   opencode: {
     name: 'OpenCode',
-    description: 'OpenCode CLI assistant',
+    description: 'OpenCode CLI 助手',
     bgClass: 'bg-zinc-50 dark:bg-zinc-900/20',
     borderClass: 'border-zinc-200 dark:border-zinc-700',
     textClass: 'text-zinc-900 dark:text-zinc-100',

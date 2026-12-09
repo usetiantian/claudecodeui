@@ -150,7 +150,7 @@ export function useWorktreesController({
         return true;
       } catch (error) {
         if (selectedProjectIdRef.current === projectId) {
-          setActionError(error instanceof Error ? error.message : 'Failed to create worktree');
+          setActionError(error instanceof Error ? error.message : '创建 worktree 失败');
         }
         return false;
       } finally {
@@ -189,7 +189,7 @@ export function useWorktreesController({
         return true;
       } catch (error) {
         if (selectedProjectIdRef.current === projectId) {
-          setActionError(error instanceof Error ? error.message : 'Failed to open worktree');
+          setActionError(error instanceof Error ? error.message : '打开 worktree 失败');
         }
         return false;
       } finally {
@@ -229,7 +229,7 @@ export function useWorktreesController({
         void fetchWorktrees();
         return true;
       } catch (error) {
-        setActionError(error instanceof Error ? error.message : 'Merge failed');
+        setActionError(error instanceof Error ? error.message : '合并失败');
         return false;
       } finally {
         if (activeWorktreeOperationRef.current === operationToken) {
@@ -267,7 +267,7 @@ export function useWorktreesController({
         void fetchWorktrees();
         return true;
       } catch (error) {
-        setActionError(error instanceof Error ? error.message : 'Failed to remove worktree');
+        setActionError(error instanceof Error ? error.message : '删除 worktree 失败');
         return false;
       } finally {
         if (activeWorktreeOperationRef.current === operationToken) {

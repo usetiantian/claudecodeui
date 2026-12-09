@@ -148,8 +148,8 @@ export default function SessionOptions({
         <>
         <SessionPinButton sessionId={sessionId} sessionName={sessionName} t={t} />
         <ActionMenu
-          label="Session options"
-          ariaLabel={`Session options for ${sessionName}`}
+          label="会话选项"
+          ariaLabel={`会话选项：${sessionName}`}
           icon={MoreHorizontal}
           iconOnly
           portal
@@ -169,7 +169,7 @@ export default function SessionOptions({
           items={[
             ...(projectId !== null ? [{
               key: 'rename',
-              label: 'Rename session',
+              label: '重命名会话',
               icon: Edit2,
               onSelect: () => {
                 onStartEditingSession(projectId, sessionId, sessionName);
@@ -186,20 +186,20 @@ export default function SessionOptions({
             },
             ...(canFork && onFork ? [{
               key: 'fork',
-              label: 'Fork session',
-              description: 'Continue from a copy, leaving this one untouched.',
+              label: '分叉会话',
+              description: '基于副本继续，当前会话保持不变。',
               icon: GitBranch,
               onSelect: onFork,
             }] : []),
             ...(canDelete && !isProcessing ? [{
               key: 'archive',
-              label: 'Archive session',
+              label: '归档会话',
               icon: Archive,
               showDividerBefore: true,
               onSelect: () => onArchiveSession(sessionId),
             }, {
               key: 'delete',
-              label: 'Delete session',
+              label: '删除会话',
               icon: Trash2,
               isDanger: true,
               onSelect: () => onDeleteSession(sessionId, sessionName),

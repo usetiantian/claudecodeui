@@ -175,7 +175,7 @@ class VoicePlayer {
     } catch (e) {
       if (myToken !== this.token) return;
       const aborted = e instanceof Error && e.name === 'AbortError';
-      this.setError(id, aborted ? 'Read-aloud timed out.' : e instanceof Error ? e.message : 'Read-aloud failed');
+      this.setError(id, aborted ? 'Read-aloud timed out.' : e instanceof Error ? e.message : '朗读失败');
     }
   }
 

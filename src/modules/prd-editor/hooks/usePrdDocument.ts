@@ -163,7 +163,7 @@ export function usePrdDocument({
         setContent(data.content || PRD_TEMPLATE);
         setLoadError(null);
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
+        const message = error instanceof Error ? error.message : '未知错误';
         if (!isMounted) {
           return;
         }

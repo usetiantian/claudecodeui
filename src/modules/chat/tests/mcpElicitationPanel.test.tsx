@@ -59,7 +59,7 @@ test('a form request is drawn as a form, not as a tool approval', () => {
   assert.ok(getByText('vault asks for your input'));
   assert.ok(getByLabelText(/Target/));
   assert.ok(getByLabelText(/Count/));
-  assert.equal(queryByText('Permission required') === null, true);
+  assert.equal(queryByText('需要授权') === null, true);
   assert.equal(queryByText('Allow once') === null, true);
 });
 

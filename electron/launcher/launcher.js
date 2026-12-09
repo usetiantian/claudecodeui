@@ -1,7 +1,7 @@
 window.__APP_VERSION__ = '1.34.0';
 window.__MOCK_STATE__ = {
   account: { connected: true, email: 'you@cloudcli.ai' },
-  activeTarget: { kind: 'launcher', name: 'Launcher', url: null },
+  activeTarget: { kind: 'launcher', name: '启动器', url: null },
   cloudLoading: false,
   desktopSettings: { keepLocalServerRunning: false, exposeLocalServerOnNetwork: false, themeMode: 'system' },
   localWebUrl: 'http://localhost:3001',
@@ -31,7 +31,7 @@ window.__MOCK_STATE__ = {
     getState: function () { return Promise.resolve(clone(mockState)); },
     openLocal: function () {
       mockState.localServerRunning = true;
-      mockState.activeTarget = { kind: 'local', name: 'Local CC', url: mockState.localWebUrl };
+      mockState.activeTarget = { kind: 'local', name: '本地服务', url: mockState.localWebUrl };
       return Promise.resolve(clone(mockState));
     },
     openLocalWebUi: function () {
@@ -48,7 +48,7 @@ window.__MOCK_STATE__ = {
       mockState.environments = [];
       mockState.tabs = (mockState.tabs || []).filter(function (tab) { return tab.kind !== 'remote'; });
       mockState.activeTabId = 'home';
-      mockState.activeTarget = { kind: 'launcher', name: 'Launcher', url: null };
+      mockState.activeTarget = { kind: 'launcher', name: '启动器', url: null };
       return Promise.resolve(clone(mockState));
     },
     refreshEnvironments: function () { return Promise.resolve(clone(mockState)); },
@@ -120,12 +120,12 @@ window.__MOCK_STATE__ = {
 
   function statusMeta(status) {
     var map = {
-      running: { label: 'Running', cls: 'ok', dot: '#10b981', verb: 'Opening', open: 'Open' },
-      starting: { label: 'Starting', cls: 'warn', dot: '#f59e0b', verb: 'Starting', open: 'Open', busy: true },
-      stopped: { label: 'Stopped', cls: 'idle', dot: '#6b7280', verb: 'Starting', open: 'Start & open' },
-      paused: { label: 'Paused', cls: 'warn', dot: '#f59e0b', verb: 'Resuming', open: 'Resume' },
+      running: { label: '运行中', cls: 'ok', dot: '#10b981', verb: '正在打开', open: '打开' },
+      starting: { label: '正在启动', cls: 'warn', dot: '#f59e0b', verb: '正在启动', open: '打开', busy: true },
+      stopped: { label: '已停止', cls: 'idle', dot: '#6b7280', verb: '正在启动', open: '启动并打开' },
+      paused: { label: '已暂停', cls: 'warn', dot: '#f59e0b', verb: '正在恢复', open: '恢复' },
     };
-    return map[status] || { label: status || 'Unknown', cls: 'idle', dot: '#6b7280', verb: 'Starting', open: 'Start & open' };
+    return map[status] || { label: status || '未知', cls: 'idle', dot: '#6b7280', verb: '正在启动', open: '启动并打开' };
   }
 
   function connected(state) {
@@ -137,10 +137,10 @@ window.__MOCK_STATE__ = {
   }
 
   function accountLabel(state) {
-    if (authState(state) === 'expired') return 'Reconnect';
+    if (authState(state) === 'expired') return '重新连接';
     if (state && state.account && state.account.email) return state.account.email;
-    if (connected(state)) return 'Connected';
-    return 'Log in';
+    if (connected(state)) return '已连接';
+    return '登录';
   }
 
   function localUrl(state) {
@@ -260,10 +260,10 @@ window.__MOCK_STATE__ = {
     var env = (CC.state.environments || []).filter(function (environment) { return environment.id === id; })[0];
     var meta = statusMeta(env ? env.status : '');
     CC._busyEnv = id;
-    CC._status = { msg: (meta.verb || 'Opening') + ' ' + ((env && (env.name || env.subdomain)) || 'environment') + '...', tone: 'progress' };
+    CC._status = { msg: (meta.verb || '正在打开') + ' ' + ((env && (env.name || env.subdomain)) || 'environment') + '...', tone: 'progress' };
     if (env) {
       var tabId = 'remote:' + env.id;
-      var tabs = CC.state.tabs && CC.state.tabs.length ? CC.state.tabs : [{ id: 'home', title: 'Launcher', kind: 'launcher', closable: false }];
+      var tabs = CC.state.tabs && CC.state.tabs.length ? CC.state.tabs : [{ id: 'home', title: '启动器', kind: 'launcher', closable: false }];
       tabs = tabs.map(function (tab) {
         tab.active = false;
         return tab;
@@ -294,48 +294,48 @@ window.__MOCK_STATE__ = {
   CC.act = function (name, node) {
     switch (name) {
       case 'local':
-        return CC.run('Starting Local CC...', function () { return bridge.openLocal(); });
+        return CC.run('正在启动本地服务…', function () { return bridge.openLocal(); });
       case 'connect':
-        return CC.run('Connect account', function () { return bridge.connectCloud(); });
+        return CC.run('连接账号', function () { return bridge.connectCloud(); });
       case 'logout':
-        return CC.run('Logging out...', function () { return bridge.disconnectCloud(); });
+        return CC.run('正在退出登录…', function () { return bridge.disconnectCloud(); });
       case 'open-web':
-        return CC.run('Opening local web UI in your browser...', function () { return bridge.openLocalWebUi(); });
+        return CC.run('正在浏览器中打开本地界面…', function () { return bridge.openLocalWebUi(); });
       case 'copy-web':
-        return CC.run('Copied local URL to clipboard', function () { return bridge.copyLocalWebUrl(); });
+        return CC.run('本地地址已复制到剪贴板', function () { return bridge.copyLocalWebUrl(); });
       case 'diagnostics':
-        return CC.run('Copied diagnostics to clipboard', function () { return bridge.copyDiagnostics(); });
+        return CC.run('诊断信息已复制到剪贴板', function () { return bridge.copyDiagnostics(); });
       case 'set-setting':
-        return CC.run('Saved', function () { return bridge.updateSetting(node.key, node.value); });
+        return CC.run('已保存', function () { return bridge.updateSetting(node.key, node.value); });
       case 'set-theme-mode':
-        return CC.run('Saved', function () { return bridge.updateSetting('themeMode', node.value); });
+        return CC.run('已保存', function () { return bridge.updateSetting('themeMode', node.value); });
       case 'settings-toggle':
-        return CC.run('Opening desktop settings...', function () { return bridge.showDesktopSettings(); });
+        return CC.run('正在打开桌面设置…', function () { return bridge.showDesktopSettings(); });
       case 'desktop-settings-toggle':
-        return CC.run('Opening desktop settings...', function () { return bridge.showDesktopSettings(); });
+        return CC.run('正在打开桌面设置…', function () { return bridge.showDesktopSettings(); });
       case 'local-settings-toggle':
-        return CC.run('Opening local settings...', function () { return bridge.showLocalSettings(); });
+        return CC.run('正在打开本地设置…', function () { return bridge.showLocalSettings(); });
       case 'settings-close':
         return CC.closeSheet();
       case 'dashboard':
-        return CC.run('Open dashboard', function () { return bridge.openCloudDashboard(); });
+        return CC.run('打开控制台', function () { return bridge.openCloudDashboard(); });
       case 'refresh-environments':
-        return CC.run('Refreshing cloud environments...', function () { return bridge.refreshEnvironments(); });
+        return CC.run('正在刷新云端环境…', function () { return bridge.refreshEnvironments(); });
       case 'refresh-tab':
-        return CC.run('Refreshing tab...', function () { return bridge.refreshActiveTab(); });
+        return CC.run('正在刷新标签页…', function () { return bridge.refreshActiveTab(); });
       case 'env-action':
-        return CC.run('Opening environment...', function () { return bridge.runActiveEnvironmentAction(node.getAttribute('data-cc-env-action')); });
+        return CC.run('正在打开环境…', function () { return bridge.runActiveEnvironmentAction(node.getAttribute('data-cc-env-action')); });
       case 'env-menu':
-        return CC.run('Opening environment actions...', function () { return bridge.showActiveEnvironmentActionsMenu(); });
+        return CC.run('正在打开环境操作…', function () { return bridge.showActiveEnvironmentActionsMenu(); });
       case 'env-row-menu':
-        return CC.run('Opening environment actions...', function () { return bridge.showEnvironmentActionsMenu(node.getAttribute('data-cc-environment-id')); });
+        return CC.run('正在打开环境操作…', function () { return bridge.showEnvironmentActionsMenu(node.getAttribute('data-cc-environment-id')); });
       default:
         return;
     }
   };
 
   function renderTabs(state) {
-    var tabs = state.tabs && state.tabs.length ? state.tabs : [{ id: 'home', title: 'Home', closable: false, active: true }];
+    var tabs = state.tabs && state.tabs.length ? state.tabs : [{ id: 'home', title: '首页', closable: false, active: true }];
     return tabs.map(function (tab) {
       var title = tab.title || '';
       var visibleChars = Math.min(title.length, 20);
@@ -447,19 +447,19 @@ window.__MOCK_STATE__ = {
     }
     body += '</div>';
     return CC.renderSection(
-      options.eyebrow || 'LOCAL SERVER',
-      options.title || 'Run Local CC on this machine',
+      options.eyebrow || '本地服务',
+      options.title || '在本机运行本地服务',
       body
     );
   };
 
   CC.buildThemeSection = function (state) {
     var settings = state.desktopSettings || {};
-    return CC.renderSection('APPEARANCE', 'Desktop theme', '' +
+    return CC.renderSection('外观', '桌面主题', '' +
       '<div class="cc-surface cc-choice-group">' +
-      CC.renderRadioOption('desktop-theme', 'system', settings.themeMode === 'system', 'System', 'Follow the operating system appearance.') +
-      CC.renderRadioOption('desktop-theme', 'light', settings.themeMode === 'light', 'Light', 'Use the light interface appearance.') +
-      CC.renderRadioOption('desktop-theme', 'dark', settings.themeMode === 'dark', 'Dark', 'Use the dark interface appearance.') +
+      CC.renderRadioOption('desktop-theme', 'system', settings.themeMode === 'system', '跟随系统', '跟随系统外观。') +
+      CC.renderRadioOption('desktop-theme', 'light', settings.themeMode === 'light', '浅色', '使用浅色界面外观。') +
+      CC.renderRadioOption('desktop-theme', 'dark', settings.themeMode === 'dark', '深色', '使用深色界面外观。') +
       '</div>'
     );
   };
@@ -468,21 +468,21 @@ window.__MOCK_STATE__ = {
     var state = CC.state || {};
     var sections = [
       CC.buildLocalServerSection(state, { includePreferences: false }),
-      CC.renderSection('PREFERENCES', 'How the local service behaves', '' +
+      CC.renderSection('偏好设置', '本地服务的行为方式', '' +
         '<div class="cc-surface">' +
         '<label class="cc-toggle"><input type="checkbox" data-cc-setting="keepLocalServerRunning"' + ((state.desktopSettings || {}).keepLocalServerRunning ? ' checked' : '') + '><span><b>Keep server running</b><br>Leave Local CC available after you quit the app.</span></label>' +
         '<label class="cc-toggle"><input type="checkbox" data-cc-setting="exposeLocalServerOnNetwork"' + ((state.desktopSettings || {}).exposeLocalServerOnNetwork ? ' checked' : '') + '><span><b>Allow LAN access</b><br>Use the copied URL from another device on this network.</span></label>' +
         '</div>'
       ),
     ];
-    CC.renderSheet('Local Settings', 'Manage how Local CC runs on this computer.', sections);
+    CC.renderSheet('本地设置', '管理本地服务在本机的运行方式。', sections);
   };
 
   CC.renderDesktopSettings = function () {
     var sections = [
       CC.buildThemeSection(CC.state || {}),
     ];
-    CC.renderSheet('Desktop Settings', 'Manage the desktop app appearance.', sections);
+    CC.renderSheet('桌面设置', '管理桌面端的外观。', sections);
   };
 
   CC.render = function (state) {
@@ -507,12 +507,12 @@ window.__MOCK_STATE__ = {
       var closeTab = event.target.closest('[data-cc-close-tab]');
       if (closeTab) {
         event.stopPropagation();
-        CC.run('Closing tab...', function () { return bridge.closeTab(closeTab.getAttribute('data-cc-close-tab')); });
+        CC.run('正在关闭标签页…', function () { return bridge.closeTab(closeTab.getAttribute('data-cc-close-tab')); });
         return;
       }
       var tab = event.target.closest('[data-cc-tab]');
       if (tab) {
-        CC.run('Switching tab...', function () { return bridge.switchTab(tab.getAttribute('data-cc-tab')); });
+        CC.run('正在切换标签页…', function () { return bridge.switchTab(tab.getAttribute('data-cc-tab')); });
         return;
       }
       var action = event.target.closest('[data-cc-action]');
@@ -624,7 +624,7 @@ window.__MOCK_STATE__ = {
 
   function localPane(state) {
     return '<div class="pane-h"><div><h2 class="pane-title">Local servers</h2><p class="pane-sub">Manage Local CC on this machine. No account required.</p></div></div>' +
-      '<div class="card"><div class="card-head"><div><div class="card-t">Local server</div><div class="card-sub mono">' + CC.esc(CC.localUrl(state) || 'Starts on demand') + '</div></div><div class="card-tools"><span class="dot" style="background:' + (state.localServerRunning ? 'var(--ok)' : 'var(--tx3)') + '"></span><button class="icon-btn" data-cc-action="local-settings-toggle" title="Local settings">' + CC.icon('gear', 16) + '</button></div></div>' +
+      '<div class="card"><div class="card-head"><div><div class="card-t">Local server</div><div class="card-sub mono">' + CC.esc(CC.localUrl(state) || '按需启动') + '</div></div><div class="card-tools"><span class="dot" style="background:' + (state.localServerRunning ? 'var(--ok)' : 'var(--tx3)') + '"></span><button class="icon-btn" data-cc-action="local-settings-toggle" title="Local settings">' + CC.icon('gear', 16) + '</button></div></div>' +
       '<div class="card-actions"><button class="btn pri" data-cc-action="local">' + CC.icon('play', 15) + 'Open Local CC</button><button class="btn" data-cc-action="open-web">' + CC.icon('arrow', 14) + 'Open in browser</button><button class="btn" data-cc-action="copy-web">' + CC.icon('copy', 14) + 'Copy URL</button></div></div>';
   }
 
@@ -660,8 +660,8 @@ window.__MOCK_STATE__ = {
     var section = CC.ui.section || ((CC.connected(state) || CC.authState(state) === 'expired') ? 'cloud' : 'local');
     CC.ui.section = section;
     var nav = '<div class="sb"><div class="sb-grp"><div class="lbl">Launcher</div>' +
-      navItem('local', 'terminal', 'Local servers', state.localServerRunning ? 'on' : 'idle', section) +
-      navItem('cloud', 'cloud', 'Cloud environments', (state.environments || []).length, section) +
+      navItem('local', 'terminal', '本地服务', state.localServerRunning ? 'on' : 'idle', section) +
+      navItem('cloud', 'cloud', '云端环境', (state.environments || []).length, section) +
       '</div></div>';
     return nav + '<div class="sb-main">' + (section === 'local' ? localPane(state) : cloudPane(state)) + '</div>';
   }

@@ -115,7 +115,7 @@ const typeInto = (editor: HTMLTextAreaElement, value: string) => {
 };
 
 /** The docked layout is the only one with a drag handle beside the editor. */
-const isDocked = () => screen.queryByTitle('Drag to resize') !== null;
+const isDocked = () => screen.queryByTitle('拖动调整大小') !== null;
 
 /** The floating layout is the modal one: a full-viewport overlay. */
 const isFloating = (container: HTMLElement) => container.querySelector('.fixed.inset-0') !== null;

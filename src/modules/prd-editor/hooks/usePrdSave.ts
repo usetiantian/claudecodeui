@@ -50,15 +50,15 @@ export function usePrdSave({
   const savePrd = useCallback(
     async ({ content, fileName, allowOverwrite = false }: SavePrdInput): Promise<SavePrdResult> => {
       if (!content.trim()) {
-        return { status: 'failed', message: 'Please add content before saving.' };
+        return { status: 'failed', message: '保存前请先添加内容。' };
       }
 
       if (!fileName.trim()) {
-        return { status: 'failed', message: 'Please provide a filename for the PRD.' };
+        return { status: 'failed', message: '请填写 PRD 文件名。' };
       }
 
       if (!projectId) {
-        return { status: 'failed', message: 'No project selected. Please reopen the editor.' };
+        return { status: 'failed', message: '未选择项目，请重新打开编辑器。' };
       }
 
       const finalFileName = ensurePrdExtension(fileName.trim());
@@ -104,7 +104,7 @@ export function usePrdSave({
 
         return { status: 'saved', fileName: finalFileName };
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
+        const message = error instanceof Error ? error.message : '未知错误';
         return { status: 'failed', message: `Error saving PRD: ${message}` };
       } finally {
         setSaving(false);

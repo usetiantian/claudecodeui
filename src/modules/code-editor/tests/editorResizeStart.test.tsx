@@ -90,7 +90,7 @@ test('pressing the resize handle keeps the editor at the width it filled', async
   await screen.findByTestId('editor');
   await waitFor(() => assert.ok(readFile.mock.calls.length > 0));
 
-  const handle = screen.getByTitle('Drag to resize');
+  const handle = screen.getByTitle('拖动调整大小');
   const editorPane = handle.nextElementSibling as HTMLElement;
   assert.equal(editorPane.style.width, '', 'the editor fills the space before any drag');
 

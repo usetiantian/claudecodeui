@@ -642,7 +642,7 @@ export function useChatComposerState({
           await handleCustomCommand(result, isCurrentTarget);
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
+        const message = error instanceof Error ? error.message : '未知错误';
         console.error('Error executing command:', error);
         addMessage({
           type: 'assistant',
@@ -670,7 +670,7 @@ export function useChatComposerState({
     executeCommand(
       {
         name: '/cost',
-        description: 'Display token usage information',
+        description: '显示 token 用量信息',
         namespace: 'builtin',
         metadata: { type: 'builtin' },
       } as SlashCommand,
@@ -1026,7 +1026,7 @@ export function useChatComposerState({
             options: queuedMessage.options,
           };
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
+          const message = error instanceof Error ? error.message : '未知错误';
           console.error('Failed to queue message:', error);
           addMessage({
             type: 'error',
@@ -1296,7 +1296,7 @@ export function useChatComposerState({
         try {
           uploadedAttachments = await uploadAttachmentFiles(currentAttachments, createSteerMessageId());
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
+          const message = error instanceof Error ? error.message : '未知错误';
           console.error('Queued file upload failed:', error);
           addMessage({
             type: 'error',
@@ -1340,7 +1340,7 @@ export function useChatComposerState({
           (commandName === '/help'
             ? ({
                 name: '/help',
-                description: 'Show help documentation for Claude Code',
+                description: '显示 Claude Code 帮助文档',
                 namespace: 'builtin',
                 metadata: { type: 'builtin' },
               } as SlashCommand)
@@ -1368,7 +1368,7 @@ export function useChatComposerState({
         try {
           uploadedAttachments = await uploadAttachmentFiles(currentAttachments, createSteerMessageId());
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
+          const message = error instanceof Error ? error.message : '未知错误';
           console.error('File upload failed:', error);
           addMessage({
             type: 'error',
@@ -1414,7 +1414,7 @@ export function useChatComposerState({
             createdSessionName = returnedSessionName;
           }
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
+          const message = error instanceof Error ? error.message : '未知错误';
           console.error('Session creation failed:', error);
           addMessage({
             type: 'error',

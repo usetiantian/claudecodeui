@@ -110,7 +110,7 @@ export default function PermissionRequestsBanner({
                 {/* One column beside the icon, so the detail lines stack under the title. */}
                 <div className="min-w-0 flex-1">
                   <div>
-                    <span className="font-medium text-foreground">Permission required</span>
+                    <span className="font-medium text-foreground">需要授权</span>
                     <span className="ml-2 text-muted-foreground">
                       Tool: <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{request.toolName}</code>
                     </span>

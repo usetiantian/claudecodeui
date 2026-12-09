@@ -57,7 +57,7 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
         setPluginsError(errorMessage);
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch plugins';
+      const message = err instanceof Error ? err.message : '获取插件失败';
       setPluginsError(message);
       console.error('[Plugins] Failed to fetch plugins:', err);
     } finally {
@@ -79,7 +79,7 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
       }
       return { success: false, error: readApiErrorMessage(data) ?? 'Install failed' };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Install failed' };
+      return { success: false, error: err instanceof Error ? err.message : '安装失败' };
     }
   }, [refreshPlugins]);
 
@@ -94,7 +94,7 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
       }
       return { success: false, error: readApiErrorMessage(data) ?? 'Uninstall failed' };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Uninstall failed' };
+      return { success: false, error: err instanceof Error ? err.message : '卸载失败' };
     }
   }, [refreshPlugins]);
 
@@ -109,7 +109,7 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
       }
       return { success: false, error: readApiErrorMessage(data) ?? 'Update failed' };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Update failed' };
+      return { success: false, error: err instanceof Error ? err.message : '更新失败' };
     }
   }, [refreshPlugins]);
 
@@ -130,7 +130,7 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
       await refreshPlugins();
       return { success: true, error: null };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Toggle failed' };
+      return { success: false, error: err instanceof Error ? err.message : '切换失败' };
     }
   }, [refreshPlugins]);
 

@@ -76,7 +76,7 @@ export const PlanDisplay: React.FC<PlanDisplayProps> = ({
           </div>
           <CollapsibleTrigger className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
             <ChevronsUpDown className="h-4 w-4" />
-            <span className="sr-only">Toggle plan</span>
+            <span className="sr-only">展开或收起计划</span>
           </CollapsibleTrigger>
         </CardHeader>
 
@@ -90,7 +90,7 @@ export const PlanDisplay: React.FC<PlanDisplayProps> = ({
               />
             ) : isStreaming ? (
               <div className="py-2">
-                <Shimmer>Generating plan...</Shimmer>
+                <Shimmer>正在生成计划…</Shimmer>
               </div>
             ) : null}
 

@@ -35,34 +35,34 @@ type ModeAppearance = {
 const MODE_APPEARANCE: Record<PermissionMode, ModeAppearance> = {
   default: {
     icon: Hand,
-    label: 'Default Mode',
+    label: '默认模式',
     trigger: 'border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted',
     item: 'text-foreground',
   },
   auto: {
     icon: Bot,
-    label: 'Auto Mode',
+    label: '自动模式',
     trigger:
       'border-blue-300/60 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-600/40 dark:bg-blue-900/15 dark:text-blue-300 dark:hover:bg-blue-900/25',
     item: 'text-blue-700 dark:text-blue-300',
   },
   acceptEdits: {
     icon: Smile,
-    label: 'Accept Edits',
+    label: '自动接受编辑',
     trigger:
       'border-green-300/60 bg-green-50 text-green-700 hover:bg-green-100 dark:border-green-600/40 dark:bg-green-900/15 dark:text-green-300 dark:hover:bg-green-900/25',
     item: 'text-green-700 dark:text-green-300',
   },
   bypassPermissions: {
     icon: AlertTriangle,
-    label: 'Bypass Permissions',
+    label: '跳过权限确认',
     trigger:
       'border-orange-300/60 bg-orange-50 text-orange-700 hover:bg-orange-100 dark:border-orange-600/40 dark:bg-orange-900/15 dark:text-orange-300 dark:hover:bg-orange-900/25',
     item: 'text-orange-600 dark:text-orange-400',
   },
   plan: {
     icon: ClipboardList,
-    label: 'Plan Mode',
+    label: '计划模式',
     trigger: 'border-primary/20 bg-primary/5 text-primary hover:bg-primary/10',
     item: 'text-primary',
   },

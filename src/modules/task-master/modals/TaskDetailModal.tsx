@@ -30,12 +30,12 @@ type TaskDetailModalProps = {
 };
 
 const STATUS_OPTIONS = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'in-progress', label: 'In Progress' },
-  { value: 'review', label: 'Review' },
-  { value: 'done', label: 'Done' },
-  { value: 'deferred', label: 'Deferred' },
-  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'pending', label: '待处理' },
+  { value: 'in-progress', label: '进行中' },
+  { value: 'review', label: '待审核' },
+  { value: 'done', label: '已完成' },
+  { value: 'deferred', label: '已推迟' },
+  { value: 'cancelled', label: '已取消' },
 ];
 
 function getStatusIcon(status?: string) {
@@ -120,7 +120,7 @@ export default function TaskDetailModal({
       onEdit?.(editableTask);
     } catch (error) {
       console.error('Failed to save task changes:', error);
-      alert(error instanceof Error ? error.message : 'Failed to update task');
+      alert(error instanceof Error ? error.message : '任务更新失败');
     } finally {
       setIsSaving(false);
     }
@@ -142,7 +142,7 @@ export default function TaskDetailModal({
       onStatusChange?.(task.id, nextStatus);
     } catch (error) {
       console.error('Failed to update task status:', error);
-      alert(error instanceof Error ? error.message : 'Failed to update task status');
+      alert(error instanceof Error ? error.message : '任务状态更新失败');
     }
   };
 
@@ -161,7 +161,7 @@ export default function TaskDetailModal({
               <button
                 onClick={() => copyTextToClipboard(String(task.id))}
                 className="mb-2 inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                title="Copy task ID"
+                title="复制任务 ID"
               >
                 <span>Task {task.id}</span>
                 <Copy className="h-3 w-3" />
@@ -187,7 +187,7 @@ export default function TaskDetailModal({
                   onClick={handleSaveChanges}
                   disabled={isSaving}
                   className="rounded-md p-2 text-green-600 hover:bg-green-50 disabled:opacity-50 dark:hover:bg-green-950"
-                  title="Save"
+                  title="保存"
                 >
                   <Save className={cn('w-5 h-5', isSaving && 'animate-spin')} />
                 </button>
@@ -198,7 +198,7 @@ export default function TaskDetailModal({
                   }}
                   disabled={isSaving}
                   className="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                  title="Cancel editing"
+                  title="取消编辑"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -207,12 +207,12 @@ export default function TaskDetailModal({
               <button
                 onClick={() => setIsEditMode(true)}
                 className="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                title="Edit task"
+                title="编辑任务"
               >
                 <Edit className="h-5 w-5" />
               </button>
             )}
-            <button onClick={onClose} className="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" title="Close">
+            <button onClick={onClose} className="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" title="关闭">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -221,7 +221,7 @@ export default function TaskDetailModal({
         <div className="flex-1 space-y-6 overflow-y-auto p-4 md:p-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">状态</label>
               <select
                 value={task.status ?? 'pending'}
                 onChange={(event) => {
@@ -238,14 +238,14 @@ export default function TaskDetailModal({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Priority</label>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">优先级</label>
               <div className={cn('px-3 py-2 rounded-md text-sm font-medium capitalize', getPriorityBadgeClass(task.priority))}>
                 {task.priority ?? 'Not set'}
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Dependencies</label>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">依赖</label>
               {Array.isArray(task.dependencies) && task.dependencies.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
                   {task.dependencies.map((dependency) => (
@@ -260,13 +260,13 @@ export default function TaskDetailModal({
                   ))}
                 </div>
               ) : (
-                <span className="text-sm text-gray-500 dark:text-gray-400">No dependencies</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">没有依赖</span>
               )}
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">描述</label>
             {isEditMode ? (
               <textarea
                 rows={4}
@@ -285,7 +285,7 @@ export default function TaskDetailModal({
                 onClick={() => setShowDetails((current) => !current)}
                 className="flex w-full items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800"
               >
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Implementation Details</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">实现细节</span>
                 {showDetails ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </button>
               {showDetails && (
@@ -302,7 +302,7 @@ export default function TaskDetailModal({
                 onClick={() => setShowTestStrategy((current) => !current)}
                 className="flex w-full items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800"
               >
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Test Strategy</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">测试策略</span>
                 {showTestStrategy ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </button>
               {showTestStrategy && (

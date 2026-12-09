@@ -49,7 +49,7 @@ export default function GenerateTasksModal({
             </p>
 
             <div className="rounded border border-purple-200 bg-white p-3 dark:border-purple-700 dark:bg-gray-800">
-              <p className="mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Example prompt</p>
+              <p className="mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">示例提示词</p>
               <p className="font-mono text-xs text-gray-900 dark:text-white">
                 I have a PRD at .taskmaster/docs/{fileName}. Parse it and create the initial tasks.
               </p>

@@ -362,7 +362,7 @@ export function useGitPanelController({
         void fetchBranches();
         return true;
       } catch (error) {
-        setOperationError(error instanceof Error ? error.message : 'Delete branch failed');
+        setOperationError(error instanceof Error ? error.message : '删除分支失败');
         return false;
       }
     },
@@ -388,7 +388,7 @@ export function useGitPanelController({
 
       setOperationError(data.error ?? 'Fetch failed');
     } catch (error) {
-      setOperationError(error instanceof Error ? error.message : 'Fetch failed');
+      setOperationError(error instanceof Error ? error.message : '拉取远端失败');
     } finally {
       setIsFetching(false);
     }
@@ -412,7 +412,7 @@ export function useGitPanelController({
 
       setOperationError(data.error ?? 'Pull failed');
     } catch (error) {
-      setOperationError(error instanceof Error ? error.message : 'Pull failed');
+      setOperationError(error instanceof Error ? error.message : '拉取失败');
     } finally {
       setIsPulling(false);
     }
@@ -436,7 +436,7 @@ export function useGitPanelController({
 
       setOperationError(data.error ?? 'Push failed');
     } catch (error) {
-      setOperationError(error instanceof Error ? error.message : 'Push failed');
+      setOperationError(error instanceof Error ? error.message : '推送失败');
     } finally {
       setIsPushing(false);
     }
@@ -531,7 +531,7 @@ export function useGitPanelController({
         await fetchGitStatus();
         return true;
       } catch (error) {
-        setOperationError(error instanceof Error ? error.message : 'Stage failed');
+        setOperationError(error instanceof Error ? error.message : '暂存失败');
         return false;
       }
     },
@@ -556,7 +556,7 @@ export function useGitPanelController({
         await fetchGitStatus();
         return true;
       } catch (error) {
-        setOperationError(error instanceof Error ? error.message : 'Unstage failed');
+        setOperationError(error instanceof Error ? error.message : '取消暂存失败');
         return false;
       }
     },
@@ -719,7 +719,7 @@ export function useGitPanelController({
       return true;
     } catch (error) {
       if (selectedProjectIdRef.current === projectId) {
-        setOperationError(error instanceof Error ? error.message : 'Failed to initialize repository');
+        setOperationError(error instanceof Error ? error.message : '仓库初始化失败');
       }
       return false;
     } finally {

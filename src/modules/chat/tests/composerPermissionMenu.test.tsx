@@ -70,11 +70,11 @@ test('every mode leads the accessible name, a mode with no translation by its id
   // A provider may report a mode this menu has no name for; it is named by its id.
   const unknownMode = 'dontAsk' as PermissionMode;
   const expected: Array<[PermissionMode, string]> = [
-    ['default', 'Default Mode'],
-    ['auto', 'Auto Mode'],
-    ['acceptEdits', 'Accept Edits'],
-    ['bypassPermissions', 'Bypass Permissions'],
-    ['plan', 'Plan Mode'],
+    ['default', '默认模式'],
+    ['auto', '自动模式'],
+    ['acceptEdits', '自动接受编辑'],
+    ['bypassPermissions', '跳过权限确认'],
+    ['plan', '计划模式'],
     [unknownMode, 'dontAsk'],
   ];
 
@@ -173,7 +173,7 @@ test('the mode is named where the composer has room, and only the icon is left w
   layOutComposer(678);
   const { getByRole } = renderInFooter('default');
   const trigger = getByRole('button', { name: /^Default Mode: / });
-  assert.equal(trigger.textContent, 'Default Mode');
+  assert.equal(trigger.textContent, '默认模式');
 
   // The code editor docked beside the chat at 1280px leaves 330px. Even on its
   // own row the named trigger would push the send button out of the composer.
@@ -187,7 +187,7 @@ test('the mode is named where the composer has room, and only the icon is left w
   assert.equal(trigger.textContent, '');
 
   resizeComposer({ room: 678 });
-  assert.equal(trigger.textContent, 'Default Mode');
+  assert.equal(trigger.textContent, '默认模式');
 });
 
 test('plan mode keeps its name wherever it fits inside the composer', () => {
@@ -195,7 +195,7 @@ test('plan mode keeps its name wherever it fits inside the composer', () => {
   // and with the name they still fit inside it. Default mode stays an icon.
   layOutComposer(416);
   const plan = renderInFooter('plan');
-  assert.equal(plan.getByRole('button').textContent, 'Plan Mode');
+  assert.equal(plan.getByRole('button').textContent, '计划模式');
   plan.unmount();
 
   const other = renderInFooter('default');
@@ -216,9 +216,9 @@ test('typing the first character neither takes the name away nor brings it in', 
   // it stays as long as it fits.
   layOutComposer(580, 174);
   const roomy = renderInFooter('default');
-  assert.equal(roomy.getByRole('button').textContent, 'Default Mode');
+  assert.equal(roomy.getByRole('button').textContent, '默认模式');
   resizeComposer({ tools: 210 });
-  assert.equal(roomy.getByRole('button').textContent, 'Default Mode');
+  assert.equal(roomy.getByRole('button').textContent, '默认模式');
   roomy.unmount();
 
   layOutComposer(540, 174);

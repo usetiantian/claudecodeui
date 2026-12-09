@@ -244,7 +244,7 @@ function SidebarSessionItem({
               <SessionPinButton sessionId={session.id} sessionName={sessionView.sessionName} t={t} />
               <button
                 type="button"
-                aria-label={`Session options for ${sessionView.sessionName}`}
+                aria-label={`会话选项：${sessionView.sessionName}`}
                 aria-haspopup="dialog"
                 aria-expanded={isMobileOptionsOpen}
                 className="ml-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted active:scale-95"
@@ -266,7 +266,7 @@ function SidebarSessionItem({
             animationClassName="animate-bottom-sheet-content-show motion-reduce:animate-none"
             className="bottom-0 left-0 top-auto max-w-none translate-x-0 translate-y-0 rounded-b-none rounded-t-2xl border-x-0 border-b-0 px-4 pb-safe-area-inset-bottom pt-3"
           >
-            <DialogTitle>Session options</DialogTitle>
+            <DialogTitle>会话选项</DialogTitle>
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden="true" />
 
             <div className="mb-4 flex items-center gap-3 px-1">
@@ -332,7 +332,7 @@ function SidebarSessionItem({
                   className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-border bg-muted/35 px-4 py-3 text-left text-foreground transition-colors active:bg-muted"
                 >
                   <Edit2 className="h-5 w-5 flex-shrink-0" />
-                  <span className="text-sm font-medium">Rename session</span>
+                  <span className="text-sm font-medium">重命名会话</span>
                 </button>
 
                 <button
@@ -356,7 +356,7 @@ function SidebarSessionItem({
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">{copyLabel}</span>
                     {copyState === 'error' && (
-                      <span className="mt-0.5 block text-xs">Tap to try again.</span>
+                      <span className="mt-0.5 block text-xs">点一下重试。</span>
                     )}
                   </span>
                 </button>
@@ -372,7 +372,7 @@ function SidebarSessionItem({
                   >
                     <GitBranch className="h-5 w-5 flex-shrink-0" />
                     <span>
-                      <span className="block text-sm font-medium">Fork session</span>
+                      <span className="block text-sm font-medium">分叉会话</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         Continue from a copy, leaving this one untouched.
                       </span>
@@ -391,7 +391,7 @@ function SidebarSessionItem({
                       className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-border bg-muted/35 px-4 py-3 text-left text-foreground transition-colors active:bg-muted"
                     >
                       <Archive className="h-5 w-5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Archive session</span>
+                      <span className="text-sm font-medium">归档会话</span>
                     </button>
 
                     <button
@@ -403,7 +403,7 @@ function SidebarSessionItem({
                       className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-red-600 transition-colors active:bg-red-500/10 dark:text-red-400"
                     >
                       <Trash2 className="h-5 w-5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Delete session</span>
+                      <span className="text-sm font-medium">删除会话</span>
                     </button>
                   </>
                 )}

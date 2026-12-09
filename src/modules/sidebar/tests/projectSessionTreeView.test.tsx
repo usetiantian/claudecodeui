@@ -94,9 +94,9 @@ test.each([root, leaf])('the mobile fork tree archives $id without selecting or 
   })} />);
 
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: `Session options for ${session.summary}` }));
+    fireEvent.click(screen.getByRole('button', { name: `会话选项：${session.summary}` }));
   });
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Archive session' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '归档会话' }));
 
   assert.deepEqual(onArchiveSession.mock.calls, [[session.id]]);
   assert.equal(onDeleteSession.mock.calls.length, 0);

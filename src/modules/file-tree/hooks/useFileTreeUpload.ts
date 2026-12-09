@@ -349,7 +349,7 @@ export const useFileTreeUpload = ({
         scheduleProgressClear(COMPLETE_PROGRESS_CLEAR_DELAY_MS);
         onRefresh();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Upload failed';
+        const message = err instanceof Error ? err.message : '上传失败';
         console.error('Upload error:', err);
         showToast(message, 'error');
         setUploadError(message, files.length, targetPath, fileName, latestProgress);
@@ -411,7 +411,7 @@ export const useFileTreeUpload = ({
         const files = await collectDroppedFiles(e.dataTransfer);
         await uploadFiles(files, targetPath);
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Could not read dropped files';
+        const message = err instanceof Error ? err.message : '无法读取拖入的文件';
         console.error('Upload error:', err);
         showToast(message, 'error');
         setUploadError(message, 0, targetPath);

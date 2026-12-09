@@ -78,7 +78,7 @@ describe('a background agent card at the moment it launches', () => {
     );
 
     expect(markup).toContain('no result');
-    expect(markup).toContain('title="The run ended before this agent reported back"');
+    expect(markup).toContain('title="本次运行在子代理返回结果前就结束了"');
     expect(markup).not.toContain('running');
     expect(markup).not.toContain('done');
     expect(markup).not.toContain('lucide-circle-check');

@@ -61,10 +61,10 @@ const renderTab = (sound = true) => {
 // Written before the fake clock starts, so the store's delayed server write stays on the real clock.
 const turnOnSpokenNames = () => writeUserPreference('uiPreferences', { speakSessionNames: true });
 
-const speechCheckbox = () => screen.getByRole('checkbox', { name: 'Say the project and session name' }) as HTMLInputElement;
+const speechCheckbox = () => screen.getByRole('checkbox', { name: '播报项目名和会话名' }) as HTMLInputElement;
 
 const pressTestSound = async (): Promise<string[]> => {
-  fireEvent.click(screen.getByRole('button', { name: 'Test sound' }));
+  fireEvent.click(screen.getByRole('button', { name: '测试声音' }));
   // The sample follows the chime, which is awaited first.
   await vi.advanceTimersByTimeAsync(400);
   return heard.map((utterance) => utterance.text);
@@ -91,7 +91,7 @@ test('Test sound says a sample name after the chime while the option is on', asy
   vi.useFakeTimers();
   renderTab();
 
-  assert.deepEqual(await pressTestSound(), ['my-project, Fix login bug']);
+  assert.deepEqual(await pressTestSound(), ['我的项目, 修复登录漏洞']);
 });
 
 test('Test sound previews the sample name while Sound is off, like the chime', async () => {
@@ -99,7 +99,7 @@ test('Test sound previews the sample name while Sound is off, like the chime', a
   vi.useFakeTimers();
   renderTab(false);
 
-  assert.deepEqual(await pressTestSound(), ['my-project, Fix login bug']);
+  assert.deepEqual(await pressTestSound(), ['我的项目, 修复登录漏洞']);
 });
 
 test('Test sound plays only the chime while the option is off', async () => {

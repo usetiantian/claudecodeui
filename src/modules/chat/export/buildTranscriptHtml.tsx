@@ -115,7 +115,7 @@ ${styles}
       <h1 class="chat-export-title">${title}</h1>
       <p class="chat-export-meta">${messageCount} messages · exported ${exportedAt}</p>
     </div>
-    <button type="button" class="chat-export-theme-toggle" onclick="document.documentElement.classList.toggle('dark')">Toggle theme</button>
+    <button type="button" class="chat-export-theme-toggle" onclick="document.documentElement.classList.toggle('dark')">切换主题</button>
   </header>
   ${body}
 </div>

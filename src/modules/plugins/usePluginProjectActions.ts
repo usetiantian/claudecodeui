@@ -35,7 +35,7 @@ export function usePluginProjectActions():
       response = await api.deleteProject(project.projectId, action === 'delete');
     } catch (error) {
       // A transport failure (offline, connection reset) is still a result, never a rejection; no automatic retry.
-      return { ok: false, error: error instanceof Error ? error.message : 'Request failed' };
+      return { ok: false, error: error instanceof Error ? error.message : '请求失败' };
     }
     if (!response.ok) {
       const body = await response.json().catch(() => null);
@@ -74,7 +74,7 @@ export function usePluginSessionActions():
     try {
       response = await api.deleteSession(sessionId, action === 'delete');
     } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : 'Request failed' };
+      return { ok: false, error: error instanceof Error ? error.message : '请求失败' };
     }
     if (!response.ok) {
       const body = await response.json().catch(() => null);

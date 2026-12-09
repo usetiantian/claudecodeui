@@ -112,7 +112,7 @@ describe('NotificationWebhookCard', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(saveButton());
 
-    await screen.findByText('Saved');
+    await screen.findByText('已保存');
     expect(calls.filter((call) => call.method === 'PUT').at(-1)?.body).toEqual({
       url: 'http://192.168.1.20:5678/webhook',
       allowHttp: true,

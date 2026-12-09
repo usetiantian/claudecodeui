@@ -205,8 +205,8 @@ class ShellMobileSelectionCore implements MobileTerminalSelectionManager {
     menu.style.userSelect = 'none';
 
     const items: ContextMenuItem[] = [
-      { label: 'Copy', action: () => this.copySelection() },
-      { label: 'Select All', action: () => this.selectAllText() },
+      { label: '复制', action: () => this.copySelection() },
+      { label: '全选', action: () => this.selectAllText() },
     ];
 
     for (const item of items) {

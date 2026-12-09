@@ -134,10 +134,10 @@ export type ReasoningTriggerProps = {
 
 const defaultGetThinkingMessage = (isStreaming: boolean, duration?: number): React.ReactNode => {
   if (isStreaming || duration === 0) {
-    return <Shimmer>Thinking...</Shimmer>;
+    return <Shimmer>思考中…</Shimmer>;
   }
   if (duration === undefined) {
-    return <p>Thought for a few seconds</p>;
+    return <p>思考了几秒</p>;
   }
   return <p>Thought for {duration} seconds</p>;
 };

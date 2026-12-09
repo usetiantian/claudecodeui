@@ -30,7 +30,7 @@ export default function OverwriteConfirmModal({
             <div className="mr-3 rounded-full bg-yellow-100 p-2 dark:bg-yellow-900">
               <AlertTriangle className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">File Already Exists</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">文件已存在</h3>
           </div>
 
           <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">

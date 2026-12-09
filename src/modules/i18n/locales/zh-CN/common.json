@@ -48,7 +48,13 @@
     "notFound": "未找到",
     "invalidInput": "输入无效",
     "requiredField": "此字段为必填项",
-    "unknownError": "发生未知错误"
+    "unknownError": "发生未知错误",
+    "archiveSessionError": "归档会话出错，请重试。",
+    "archiveSessionFailed": "归档会话失败，请重试。",
+    "restoreProjectError": "恢复项目出错，请重试。",
+    "restoreProjectFailed": "恢复项目失败，请重试。",
+    "restoreSessionError": "恢复会话出错，请重试。",
+    "restoreSessionFailed": "恢复会话失败，请重试。"
   },
   "navigation": {
     "settings": "设置",
@@ -431,5 +437,71 @@
     "taskRowNotLoaded": "此任务在本次对话中较早时已启动，点击加载",
     "taskOfAgent": "由本次会话中的某个智能体启动"
   },
-  "cancel": "取消"
+  "cancel": "取消",
+  "archived": {
+    "deletePermanently": "永久删除",
+    "emptyDescription": "归档的工作区和会话会显示在这里。",
+    "emptyTitle": "暂无归档内容",
+    "loadingDescription": "正在获取隐藏的工作区和会话，你可以随时恢复。",
+    "loadingTitle": "正在加载归档...",
+    "noMatchingSessions": "未找到匹配的归档内容",
+    "restore": "恢复会话",
+    "restoreAction": "恢复",
+    "restoreHint": "需要时随时恢复这些内容",
+    "restoreProject": "恢复工作区",
+    "title": "归档",
+    "tryDifferentSearch": "请尝试其他搜索词。"
+  },
+  "deleteConfirmation": {
+    "archiveProject": "归档项目",
+    "confirmDeleteSession": "永久删除",
+    "deleteSessionNotice": "会话及其历史记录将被移除，此操作无法撤销。",
+    "deleteSessionPermanently": "永久删除"
+  },
+  "pinned": {
+    "error": "无法加载或保存会话置顶，请重试。",
+    "pin": "置顶会话",
+    "unpin": "取消置顶"
+  },
+  "providerSelection": {
+    "addModel": "添加模型",
+    "chooseModel": "选择一个模型",
+    "chooseModelDescription": "内置与自定义模型都在这里",
+    "clickToChange": "点击切换模型",
+    "loadingModels": "正在加载模型...",
+    "manageModels": "管理模型",
+    "noModelsFound": "未找到模型。",
+    "searchModels": "搜索模型..."
+  },
+  "recent": {
+    "emptyDescription": "你最近更新的会话会显示在这里。",
+    "emptyTitle": "还没有会话",
+    "loadFailed": "无法加载最近的会话",
+    "loadMore": "加载更早的会话",
+    "loadingMore": "正在加载更多...",
+    "title": "最近对话"
+  },
+  "running": {
+    "emptyDescription": "有进行中的工作时，会显示在这里。",
+    "emptyTitle": "没有正在运行的会话",
+    "noMatchingSessions": "没有匹配的运行中会话。",
+    "title": "正在运行"
+  },
+  "search": {
+    "archiveOnlyTooltip": "仅归档",
+    "archivedPlaceholder": "搜索归档的会话...",
+    "conversationContents": "对话内容",
+    "modeMore": "更多",
+    "runningPlaceholder": "搜索运行中的会话...",
+    "runningTooltip": "运行中的会话",
+    "sessionTitles": "会话"
+  },
+  "tasks": {
+    "nextTaskPrompt": "开始下一个任务"
+  },
+  "tooltips": {
+    "attentionRequiredIndicator": "会话需要你处理",
+    "backgroundWorkIndicator": "有后台工作正在运行",
+    "processingSessionIndicator": "正在处理会话"
+  }
 }

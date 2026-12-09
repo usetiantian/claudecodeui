@@ -55,15 +55,15 @@ type SettingsMainTabMeta = {
  * the command palette turns each entry into an "open settings" command, so both stay in sync.
  */
 export const SETTINGS_MAIN_TABS: SettingsMainTabMeta[] = [
-  { id: 'agents', label: 'Agents', keywords: 'agents subagents claude code', icon: Bot },
-  { id: 'appearance', label: 'Appearance', keywords: 'appearance theme dark light language', icon: Palette },
+  { id: 'agents', label: '智能体', keywords: 'agents subagents claude code', icon: Bot },
+  { id: 'appearance', label: '外观', keywords: 'appearance theme dark light language', icon: Palette },
   { id: 'git', label: 'Git', keywords: 'git github commits', icon: GitBranch },
-  { id: 'api', label: 'API Tokens', keywords: 'api tokens auth keys', icon: KeyRound },
-  { id: 'tasks', label: 'Tasks', keywords: 'tasks taskmaster', icon: ListChecks },
-  { id: 'browser', label: 'Browser', keywords: 'browser playwright chromium automation', icon: MonitorPlay },
-  { id: 'notifications', label: 'Notifications', keywords: 'notifications alerts push', icon: Bell },
-  { id: 'plugins', label: 'Plugins', keywords: 'plugins extensions integrations', icon: Plug },
-  { id: 'about', label: 'About', keywords: 'about version info', icon: Info },
+  { id: 'api', label: 'API 令牌', keywords: 'api tokens auth keys', icon: KeyRound },
+  { id: 'tasks', label: '任务', keywords: 'tasks taskmaster', icon: ListChecks },
+  { id: 'browser', label: '浏览器', keywords: 'browser playwright chromium automation', icon: MonitorPlay },
+  { id: 'notifications', label: '通知', keywords: 'notifications alerts push', icon: Bell },
+  { id: 'plugins', label: '插件', keywords: 'plugins extensions integrations', icon: Plug },
+  { id: 'about', label: '关于', keywords: 'about version info', icon: Info },
 ];
 
 // ---------------------------
