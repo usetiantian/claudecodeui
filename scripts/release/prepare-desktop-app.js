@@ -101,13 +101,15 @@ const SERVER_RUNTIME_ROOTS = [
   'mime-types',
   'multer',
   'node-pty',
-  // 浏览器能力（browser-use MCP）要 require('playwright')，不打进安装目录的话
-  // 打包版永远返回 "Install Playwright and Chromium"。playwright-core 是它的传递依赖，
-  // collectRuntimeDependencies 会一并带上。
-  'playwright',
   'web-push',
   'ws',
 ];
+
+// 注意：playwright **刻意不**打进安装目录。
+// 浏览器本体（chromium）本来就是机器级共享的（%LOCALAPPDATA%\ms-playwright），
+// 应用只需要能 require 到那层 JS 包装 —— 服务端会从机器上的全局安装解析它
+// （browser-use.service.ts 的 globalPlaywrightRoots()）。
+// 打进包里只会带来版本漂移、重复占用，以及「重打包漏了依赖白名单 → 浏览器悄悄坏掉」这类问题。
 
 async function collectRuntimeDependencies(roots) {
   const seen = new Set();
