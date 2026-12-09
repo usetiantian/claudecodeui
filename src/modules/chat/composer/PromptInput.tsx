@@ -40,7 +40,10 @@ export const PromptInput = React.forwardRef<HTMLFormElement, PromptInputProps>(
           ref={ref}
           data-slot="prompt-input"
           className={cn(
-            'relative overflow-hidden rounded-xl border border-border/50 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-200 focus-within:border-primary/30 focus-within:shadow-md focus-within:ring-1 focus-within:ring-primary/15',
+            // No backdrop-filter: the composer hosts a caret and a placeholder
+            // shimmer, so any frame with movement behind the filter forces a
+            // full re-sample of the blurred area. The card fill stands alone.
+            'relative overflow-hidden rounded-xl border border-border/50 bg-card/90 shadow-sm transition-all duration-200 focus-within:border-primary/30 focus-within:shadow-md focus-within:ring-1 focus-within:ring-primary/15',
             className
           )}
           {...props}

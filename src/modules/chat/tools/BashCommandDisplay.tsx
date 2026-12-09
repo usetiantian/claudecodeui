@@ -76,10 +76,14 @@ export const BashCommandDisplay: React.FC<BashCommandDisplayProps> = ({
   return (
     <div
       className={cn(
-        'group/cmd overflow-hidden rounded-lg border bg-muted/40 backdrop-blur-sm transition-all duration-200',
+        // No backdrop-filter here: this block hosts a live spinner, and every
+        // animation frame would force the browser to re-sample the whole
+        // blurred region — rebuilding the layer tree each frame and pinning a
+        // core. The fill below is opaque enough to stand on its own.
+        'group/cmd overflow-hidden rounded-lg border bg-muted/70 transition-all duration-200',
         isError ? 'border-red-500/30' : 'border-border/60',
-        hasOutput && !open && 'hover:border-border hover:bg-muted/60',
-        open && 'bg-muted/50 shadow-sm',
+        hasOutput && !open && 'hover:border-border hover:bg-muted/80',
+        open && 'bg-muted/80 shadow-sm',
       )}
     >
       {/* Command header — clickable when there is output to expand */}

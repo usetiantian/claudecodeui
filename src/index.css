@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A blurred backdrop is only cheap while the content behind it stays still.
+   Every animation frame inside the filtered region invalidates it, and the
+   browser re-samples the whole blur — rebuilding the layer tree each frame
+   and pinning a core. The frosted surfaces here sit over live spinners and
+   activity indicators, so the blur is what costs the frame budget.
+   Turning it off app-wide keeps the surfaces legible: each one already
+   carries an opaque-enough fill, the frost is only a texture. */
+@media (prefers-reduced-transparency: reduce) {
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
 /* Global spinner animation - defined early to ensure it loads */
 @keyframes spin {
   0% {
@@ -824,6 +840,27 @@
 
 /* Custom spinner animation for mobile compatibility */
 @layer utilities {
+  /* The shimmer highlight travels as a transform over a static mask, so the
+     whole effect stays on the compositor. Animating the background position
+     instead would repaint the element every frame, and the repaint would
+     resolve against the whole document because the shimmer sits inside the
+     transcript. */
+  @keyframes shimmer-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* `.animate-shimmer` stays as the marker the tests look for, but the
+     background-position animation it used to carry is what made it expensive. */
+  .animate-shimmer {
+    animation: shimmer-sweep 2s linear infinite;
+    will-change: transform;
+  }
+
   @keyframes spin {
     from {
       transform: rotate(0deg);
@@ -832,7 +869,7 @@
       transform: rotate(360deg);
     }
   }
-  
+
   .animate-spin {
     animation: spin 1s linear infinite;
   }
