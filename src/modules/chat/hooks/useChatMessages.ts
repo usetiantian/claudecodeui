@@ -513,6 +513,7 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
         converted.push({
           type: 'error',
           content: msg.content || 'Unknown error',
+          errorKind: msg.errorKind,
           timestamp: msg.timestamp,
           ...sharedMetadata,
         });

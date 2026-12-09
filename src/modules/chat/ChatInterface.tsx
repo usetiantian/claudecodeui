@@ -357,6 +357,25 @@ function ChatInterface({
     };
   }, [lastVisibleMessage, isActive, isUserScrolledUp, scrollContainerRef]);
 
+  // 张凯定制：断线自救——错误卡片「一键换线」按钮（MessageComponent 经
+  // CustomEvent 'cc-switch-line' 触发）的动作端。按当前模型前缀换到另一家
+  // 的备胎线，并加一条本地提示，告诉用户重发刚才那条消息。
+  useEffect(() => {
+    const switchLine = () => {
+      const current = currentProviderModel || '';
+      const fallback = /^(minimax|glm)/i.test(current) ? 'deepseek-flash' : 'glm-5.3-flash';
+      if (!fallback || fallback === current) return;
+      void selectProviderModel(provider, fallback);
+      addMessage({
+        type: 'assistant',
+        content: `已切换到 ${fallback}。请把刚才那条消息重发一次。`,
+        timestamp: new Date().toISOString(),
+      });
+    };
+    window.addEventListener('cc-switch-line', switchLine);
+    return () => window.removeEventListener('cc-switch-line', switchLine);
+  }, [addMessage, currentProviderModel, provider, selectProviderModel]);
+
   // On WebSocket reconnect, request a bounded persisted-tail sync (deferred
   // while Chat is hidden), then re-subscribe — the
   // `chat_subscribed` ack restores or clears the activity indicator, replays

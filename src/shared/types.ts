@@ -390,6 +390,8 @@ export type ChatMessage = {
   model?: string;
   isThinking?: boolean;
   isStreaming?: boolean;
+  /** Error classification on `type: 'error'` rows (quota / auth / …), driving the one-click recovery button. */
+  errorKind?: string;
   isToolUse?: boolean;
   toolName?: string;
   toolInput?: unknown;
@@ -619,6 +621,8 @@ export type NormalizedMessage = {
   contextCleared?: boolean;
   images?: Array<{ path?: string; data?: string; name?: string }>;
   files?: Array<{ path?: string; name?: string; mimeType?: string; size?: number }>;
+  /** Error classification on `kind: 'error'` rows; drives the one-click recovery button. */
+  errorKind?: string;
   toolName?: string;
   toolInput?: unknown;
   toolId?: string;

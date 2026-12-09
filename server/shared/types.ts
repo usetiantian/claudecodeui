@@ -555,6 +555,12 @@ export type NormalizedMessage = {
   images?: unknown;
   /** Non-image files attached to a user turn after provider history normalization. */
   files?: unknown;
+  /**
+   * Error classification for `kind: 'error'` rows (quota / auth / rate_limit /
+   * model_not_found / context_too_long / network), so the UI can offer a
+   * one-click recovery action instead of raw provider text.
+   */
+  errorKind?: string;
   toolName?: string;
   toolInput?: unknown;
   toolId?: string;

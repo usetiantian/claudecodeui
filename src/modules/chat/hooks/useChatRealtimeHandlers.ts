@@ -245,6 +245,7 @@ export function useChatRealtimeHandlers({
               provider,
               kind: 'error',
               content: String(msg.error || 'Request failed'),
+              errorKind: (msg as { errorKind?: string }).errorKind,
             } as NormalizedMessage);
           }
           return;

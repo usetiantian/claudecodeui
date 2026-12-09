@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Bot, GitBranchIcon, PencilIcon, XIcon } from 'lucide-react';
 
 import type { ChatMessage, ClaudePermissionSuggestion, PermissionGrantResult, LLMProvider,DiffLine,Project } from '@/shared/types';
+
+/** Error kinds where switching to another vendor's line can actually help. */
+const SWITCHABLE_ERROR_KINDS = new Set(['quota', 'auth', 'rate_limit', 'model_not_found', 'network']);
 import { formatUsageLimitText, stripProposedPlanEnvelope } from '@/modules/chat/utils/chatFormatting';
 import { ToolRenderer, ToolErrorDisplay, SubagentPanel, WorkflowPanel, shouldHideToolResult } from '@/modules/chat/tools';
 import { LLMProviderLogo, Shimmer } from '@/shared/ui';
@@ -490,6 +493,21 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
                     </div>
                   );
                 })()}
+              </div>
+            )}
+
+            {/* 张凯定制：断线自救——可换线的错误（额度/限流/模型名）给一键换线按钮。
+                动作走 CustomEvent，ChatInterface 挂监听执行，避免 props 穿层。 */}
+            {message.type === 'error'
+              && SWITCHABLE_ERROR_KINDS.has(message.errorKind || '') && (
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('cc-switch-line'))}
+                  className="rounded-lg border border-orange-300 bg-orange-50 px-3 py-1.5 text-sm font-medium text-orange-800 transition-colors hover:bg-orange-100 dark:border-orange-700 dark:bg-orange-900/30 dark:text-orange-200"
+                >
+                  {t('errorRecovery.switchLine', { defaultValue: '一键换线并提示重发' })}
+                </button>
               </div>
             )}
 

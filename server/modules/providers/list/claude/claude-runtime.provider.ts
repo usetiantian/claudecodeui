@@ -15,6 +15,7 @@
 import crypto from 'crypto';
 import { modelProviderRegistry } from '@/modules/providers/list/claude/modelRegistry.js';
 import { buildRoutedSettings } from '@/modules/providers/list/claude/userSettings.js';
+import { classifyProviderError } from '@/modules/providers/list/claude/errorClassifier.js';
 import { promises as fs, readFileSync, existsSync } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -1882,14 +1883,16 @@ async function queryClaudeSDK(
 
     // Check if Claude CLI is installed for a clearer error message
     const installed = await context.isProviderInstalled();
+    const rawErrorText = (error as Error).message;
+    const classified = installed ? classifyProviderError(rawErrorText) : null;
     const errorContent = !installed
       ? 'Claude Code is not installed. Please install it first: https://docs.anthropic.com/en/docs/claude-code'
-      : (error as Error).message;
+      : (classified?.userMessage ?? rawErrorText);
 
     // Send error to WebSocket, then the terminal complete. A run that already
     // reported completion and then failed during its post-turn hold still
     // surfaces the error, but must not emit a second terminal complete.
-    ws.send(createNormalizedMessage({ kind: 'error', content: errorContent, sessionId: capturedSessionId || sessionId || null, provider: 'claude' }));
+    ws.send(createNormalizedMessage({ kind: 'error', content: errorContent, errorKind: classified?.kind, sessionId: capturedSessionId || sessionId || null, provider: 'claude' }));
     if (!turnCompleteSent) {
       ws.send(createCompleteMessage({ provider: 'claude', sessionId: capturedSessionId || sessionId || null, exitCode: 1 }));
     }
