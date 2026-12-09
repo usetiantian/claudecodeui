@@ -14,6 +14,7 @@
 
 import crypto from 'crypto';
 import { modelProviderRegistry } from '@/modules/providers/list/claude/modelRegistry.js';
+import { buildRoutedSettings } from '@/modules/providers/list/claude/userSettings.js';
 import { promises as fs, readFileSync, existsSync } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -465,7 +466,9 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
       const key = readFileSync(resolveKeyPath(route.keyFile), 'utf8').trim();
       if (key) {
         const routeEnv = { ANTHROPIC_BASE_URL: route.baseUrl, ANTHROPIC_AUTH_TOKEN: key };
-        sdkOptions.extraArgs = { ...(sdkOptions.extraArgs || {}), settings: JSON.stringify({ env: routeEnv }) };
+        // 端点只写一处也写两处（CLI 级 settings + 进程 env），且 user 级 settings 被排除
+        // （见下面 settingSources），所以不依赖 CLI 的优先级语义。
+        sdkOptions.extraArgs = { ...(sdkOptions.extraArgs || {}), settings: buildRoutedSettings(routeEnv) };
         sdkOptions.env = { ...sdkOptions.env, ...routeEnv };
       }
     } catch { /* key 缺失 → 沿用默认端点 */ }
@@ -482,7 +485,11 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
     preset: 'claude_code'
   };
 
-  sdkOptions.settingSources = ['project', 'user', 'local'];
+  // 'user' is the global ~/.claude/settings.json, whose env block would
+  // override our endpoint no matter which source the CLI prefers. Excluding it
+  // takes that layer out of the picture; the user's own settings still reach
+  // the CLI through the settings payload we build above.
+  sdkOptions.settingSources = ['project', 'local'];
 
   // The SDK resumes with the provider-native session id, never the app id.
   // `resumeFromScratch` is set when the very first prompt of a conversation was
