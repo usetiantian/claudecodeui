@@ -1,1 +1,1 @@
-npx lint-staged
+node scripts/commit-with-stash.mjs

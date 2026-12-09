@@ -1036,5 +1036,3 @@ export const browserUseService = {
 process.once('beforeExit', () => {
   void browserUseService.stopAllSessions();
 });
-
-// wrapper test probe
