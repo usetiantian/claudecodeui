@@ -547,7 +547,15 @@ export function useChatSessionState({
     if (!container) return;
 
     const nearBottom = isNearBottom();
-    setIsUserScrolledUp(!nearBottom);
+    // 内容长高（scrollTop 没动）不是用户上翻：流式回复撑高 scrollHeight 也会
+    // 触发 scroll 事件，原实现会把它误判成上翻，贴底跟随从此卡死（2026-12-09）。
+    const contentGrew = container.scrollHeight > (scrollPositionRef.current.height || 0)
+      && container.scrollTop === scrollPositionRef.current.top;
+    if (contentGrew) {
+      if (nearBottom) setIsUserScrolledUp(false);
+    } else {
+      setIsUserScrolledUp(!nearBottom);
+    }
     scrollPositionRef.current = {
       height: container.scrollHeight,
       top: container.scrollTop,

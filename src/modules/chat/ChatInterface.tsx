@@ -337,6 +337,26 @@ function ChatInterface({
     routeSessionId,
   });
 
+  // 张凯定制：流式回复贴底跟随。初始加载的 rAF 只盯 ~1 秒；AI 回复之后继续
+  // 长高时没有任何东西再贴底，视口停在半空 = "不总显示最新对话"（2026-12-09
+  // 张凯报告）。依赖最后一条可见消息的引用（流式更新每次产生新引用）驱动贴底；
+  // 用户真的上翻（isUserScrolledUp）时不打扰。双 rAF 等布局提交后再量 scrollHeight。
+  const lastVisibleMessage = visibleMessages?.[visibleMessages.length - 1];
+  useEffect(() => {
+    if (!isActive || isUserScrolledUp) return;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        const container = scrollContainerRef.current;
+        if (container) container.scrollTop = container.scrollHeight;
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [lastVisibleMessage, isActive, isUserScrolledUp, scrollContainerRef]);
+
   // On WebSocket reconnect, request a bounded persisted-tail sync (deferred
   // while Chat is hidden), then re-subscribe — the
   // `chat_subscribed` ack restores or clears the activity indicator, replays
