@@ -53,10 +53,12 @@ test('offers ultracode only on xhigh-capable pinned versions outside the Haiku f
   }
 });
 
-test('keeps the aliases first, the default unchanged, and every model id unique', () => {
+test('keeps the aliases first, defaults to the terminal model, and every model id unique', () => {
   const values = CLAUDE_PREDEFINED_MODELS.OPTIONS.map((option) => option.value);
 
-  assert.equal(CLAUDE_PREDEFINED_MODELS.DEFAULT, 'default');
+  // 桌面端是终端的第二屏 → 目录默认必须是终端里跑的那个模型，不能是省钱档。
+  assert.equal(CLAUDE_PREDEFINED_MODELS.DEFAULT, 'MiniMax-M3.1-Flash[1m]');
+  assert.ok(values.includes(CLAUDE_PREDEFINED_MODELS.DEFAULT));
   assert.deepEqual(values.slice(0, 9), [
     'default', 'best', 'fable', 'sonnet', 'sonnet[1m]', 'opus', 'opus[1m]', 'haiku', 'opusplan',
   ]);

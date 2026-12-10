@@ -107,6 +107,12 @@ type UseChatProviderStateArgs = {
    * selects it, and cleared on New Session or navigating away.
    */
   currentSessionId?: string | null;
+  /**
+   * Sends a frame on the chat socket. Used to hand a model pick to a live
+   * session, so the switch happens inside the running process instead of
+   * waiting for the next turn to restart it.
+   */
+  sendMessage?: (message: unknown) => void;
 };
 
 type ProviderModelsApiResponse = {
@@ -178,6 +184,7 @@ export function useChatProviderState({
   selectedProject,
   newSessionTrigger,
   currentSessionId = null,
+  sendMessage,
 }: UseChatProviderStateArgs) {
   const [permissionMode, setPermissionMode] = useState<PermissionMode>('default');
   const [pendingPermissionRequests, setPendingPermissionRequests] = useState<PendingPermissionRequest[]>([]);
@@ -950,8 +957,19 @@ export function useChatProviderState({
           permissionMode: null,
         }));
     }
+
+    // Hand the pick to the live process too, so the switch takes effect inside
+    // the running session instead of waiting for the next turn to start a new
+    // one. A session with no live process answers SET_MODEL_UNAVAILABLE and
+    // keeps the stored choice for its next turn — nothing is lost either way.
+    sendMessage?.({
+      type: 'chat.set-model',
+      sessionId,
+      model: storedModel,
+    });
+
     return { scope: 'session' as const, model: storedModel };
-  }, [clearProjectSelectionField, isComposerTarget, resolvePickTarget, setStoredProviderModel, trackSessionSave]);
+  }, [clearProjectSelectionField, isComposerTarget, resolvePickTarget, sendMessage, setStoredProviderModel, trackSessionSave]);
 
   /**
    * Applies an effort choice optimistically and persists it for the open

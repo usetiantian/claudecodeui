@@ -84,6 +84,10 @@ async function copyNodeModule(packageName) {
 // 这里是服务端真正 import 的运行时依赖（连同传递依赖）。
 const SERVER_RUNTIME_ROOTS = [
   '@anthropic-ai/claude-agent-sdk',
+  // bedrock-models.service imports it directly; it is not a transitive
+  // dependency of any other root, so it has to be named here or the server
+  // dies at startup with ERR_MODULE_NOT_FOUND.
+  '@aws-sdk/credential-provider-node',
   '@iarna/toml',
   '@octokit/rest',
   '@openai/codex-sdk',

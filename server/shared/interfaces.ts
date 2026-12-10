@@ -57,6 +57,14 @@ export interface IProviderRuntime {
    */
   stopBackgroundTask?(sessionId: string, taskId: string): Promise<boolean>;
   /**
+   * Switches the model of a live session in place — same process, same
+   * context, the next turn runs on the new model. Resolves false when the
+   * session has no live process to switch. A runtime whose CLI cannot change
+   * model mid-session leaves this undefined; the caller then falls back to
+   * picking the model up on the next session.
+   */
+  setModel?(sessionId: string, model: string): Promise<boolean>;
+  /**
    * Asks a side question on the provider runtime while a session is active.
    *
    * A provider with this method uses its native fork capability; one without it

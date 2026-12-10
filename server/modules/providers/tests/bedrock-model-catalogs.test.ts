@@ -145,7 +145,7 @@ test('Claude on Bedrock lists the aliases, then one row per Anthropic inference 
       'us.anthropic.claude-opus-4-5-20251101-v1:0',
       'us.anthropic.claude-sonnet-4-5-20250929-v1:0',
     ]);
-    assert.equal(catalog.DEFAULT, 'default');
+    assert.equal(catalog.DEFAULT, CLAUDE_PREDEFINED_MODELS.DEFAULT);
     assert.deepEqual(catalog.BEDROCK, { region: 'us-east-1', refreshedAt: '2026-12-03T00:00:00.000Z' });
 
     const row = (value: string) => catalog.OPTIONS.find((option) => option.value === value);
@@ -188,7 +188,7 @@ test('Claude on Bedrock keeps the built-in catalog while Bedrock cannot be liste
     const catalog = await models.getSupportedModels();
 
     assert.equal(catalog.OPTIONS, CLAUDE_PREDEFINED_MODELS.OPTIONS);
-    assert.equal(catalog.DEFAULT, 'default');
+    assert.equal(catalog.DEFAULT, CLAUDE_PREDEFINED_MODELS.DEFAULT);
     assert.deepEqual(catalog.BEDROCK, {
       region: 'us-east-1',
       refreshedAt: null,

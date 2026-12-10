@@ -86,6 +86,8 @@ export type ProviderRuntimeGateway = SideQuestionRuntime & {
   stopBackgroundTask(provider: LLMProvider, sessionId: string, taskId: string): Promise<boolean>;
   /** Delivers a message into the session's running turn; false when no turn can take it. */
   steer(provider: LLMProvider, sessionId: string, command: string, options: AnyRecord): Promise<boolean>;
+  /** Switches the model of a live session in place; false when no process can switch. */
+  setModel(provider: LLMProvider, sessionId: string, model: string): Promise<boolean>;
   /** Whether a provider runtime still holds background work for the session after its turn ended. */
   hasBackgroundWork(sessionId: string): boolean;
   resolveToolApproval(requestId: string, payload: ProviderPermissionDecision): void;
@@ -746,6 +748,73 @@ async function handleChatStopTask(
 }
 
 /**
+ * Handles `chat.set-model`: swaps the model of a live session in place.
+ *
+ * The CLI keeps the conversation and its context; only the model the next turn
+ * runs on changes — the same thing `/model` does inside the terminal. The
+ * client stores the choice for the next session either way, so a session with
+ * no live process still comes back on the model the user picked.
+ */
+async function handleChatSetModel(
+  ws: WebSocket,
+  data: AnyRecord,
+  dependencies: ChatWebSocketDependencies
+): Promise<void> {
+  const sessionId = readRequiredSessionId(data);
+  if (!sessionId) {
+    sendProtocolError(ws, 'SESSION_ID_REQUIRED', 'chat.set-model requires a sessionId.');
+    return;
+  }
+
+  const model = typeof data.model === 'string' ? data.model.trim() : '';
+  if (!model) {
+    sendProtocolError(ws, 'MODEL_REQUIRED', 'chat.set-model requires a model.', sessionId);
+    return;
+  }
+
+  const session = sessionsDb.getSessionById(sessionId);
+  if (!session) {
+    sendProtocolError(ws, 'SESSION_NOT_FOUND', `Session "${sessionId}" was not found.`, sessionId);
+    return;
+  }
+
+  let switched: boolean;
+  try {
+    switched = await dependencies.runtime.setModel(session.provider as LLMProvider, sessionId, model);
+  } catch (error) {
+    console.warn(`[chat] Switching model of ${sessionId} to ${model} failed:`, error);
+    sendProtocolError(
+      ws,
+      'SET_MODEL_FAILED',
+      error instanceof Error ? error.message : String(error),
+      sessionId,
+      { model },
+    );
+    return;
+  }
+
+  if (!switched) {
+    // No live process to switch. The choice is already stored, so the next
+    // session starts on it; the client is told it did not take effect now.
+    sendProtocolError(
+      ws,
+      'SET_MODEL_UNAVAILABLE',
+      `Session "${sessionId}" has no live process to switch; the model applies from the next session.`,
+      sessionId,
+      { model },
+    );
+    return;
+  }
+
+  sendJson(ws, {
+    kind: 'chat_model_set',
+    sessionId,
+    model,
+    timestamp: new Date().toISOString(),
+  });
+}
+
+/**
  * Handles `chat.subscribe`: for each requested session, reports whether a run
  * is processing, re-attaches the live stream to this socket, replays missed
  * events (seq > lastSeq), and includes pending permission requests.
@@ -840,6 +909,7 @@ function handlePermissionResponse(data: AnyRecord, dependencies: ChatWebSocketDe
  * - `chat.send`                { sessionId, content, options? }
  * - `chat.side_question`       { sessionId, sideQuestionId, question, options?: { model? } }
  * - `chat.steer`               { sessionId, messageId, content, options? }
+ * - `chat.set-model`           { sessionId, model }
  * - `chat.abort`               { sessionId }
  * - `chat.stop-task`           { sessionId, taskId }
  * - `chat.subscribe`           { sessions: [{ sessionId, lastSeq? }] }
@@ -847,7 +917,7 @@ function handlePermissionResponse(data: AnyRecord, dependencies: ChatWebSocketDe
  *
  * Outbound protocol (server to client): every frame is `kind`-based — either
  * a provider `NormalizedMessage` (with `seq`) or a gateway event
- * (`chat_subscribed`, `chat_steer_accepted`, `session_upserted`,
+ * (`chat_subscribed`, `chat_steer_accepted`, `chat_model_set`, `session_upserted`,
  * `loading_progress`, `protocol_error`, `side_question`).
  */
 /**
@@ -947,6 +1017,9 @@ export function handleChatConnection(
           return;
         case 'chat.steer':
           await handleChatSteer(ws, data, dependencies);
+          return;
+        case 'chat.set-model':
+          await handleChatSetModel(ws, data, dependencies);
           return;
         case 'chat.abort':
           await handleChatAbort(ws, data, dependencies);

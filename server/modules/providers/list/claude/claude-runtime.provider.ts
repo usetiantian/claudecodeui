@@ -439,6 +439,8 @@ export function mapCliOptionsToSDK(options: AnyRecord = {}) {
 
   sdkOptions.disallowedTools = settings.disallowedTools || [];
 
+  // 模型可以在会话中途切（Agent SDK 的 query.setModel，进程内换，不丢上下文）。
+  // 这里给的是初始值；热切换走 chat.set_model → setModel()。
   sdkOptions.model = options.model || CLAUDE_PREDEFINED_MODELS.DEFAULT;
   // 张凯定制：按模型前缀自动路由到各家官方 anthropic 端点（key 存 data/*.key，不进 git）。
   // ⚠️ 必须走 --settings 参数注入 env：本机 ~/.claude/settings.json 有整块 env（智谱端点），
@@ -1992,6 +1994,39 @@ async function steerClaudeSDKSession(sessionId: string, command: string, options
 }
 
 /**
+ * Switches the model of a live session, in place.
+ *
+ * The Agent SDK carries the model as a control request (`set_model`), so the
+ * CLI swaps it inside the running process: the conversation, its context and
+ * its transcript stay exactly where they were, and the next turn runs on the
+ * new model. That is how the CLI's own `/model` works, and how the other
+ * desktop harnesses do it (ACP's `session/set_model`).
+ *
+ * Resolves false when the session has no live process to switch — the caller
+ * then stores the model and the next session picks it up as its initial one.
+ */
+async function setClaudeSDKSessionModel(sessionId: string, model: string): Promise<boolean> {
+  const session = getSession(sessionId);
+  if (!session || session.status !== 'active') {
+    return false;
+  }
+  const target = typeof model === 'string' ? model.trim() : '';
+  if (!target) {
+    return false;
+  }
+  try {
+    if (typeof session.instance.setModel !== 'function') {
+      return false;
+    }
+    await session.instance.setModel(target);
+    return true;
+  } catch (error) {
+    console.error(`Error switching model for session ${sessionId}:`, (error as Error)?.message || error);
+    return false;
+  }
+}
+
+/**
  * Sessions whose background tasks are still outstanding, with the tasks.
  *
  * A session stays here after its turn's `result` for as long as the process
@@ -2268,6 +2303,7 @@ export const claudeRuntime = {
   stopBackgroundTask: stopClaudeSDKTask,
   askSideQuestion,
   steer: steerClaudeSDKSession,
+  setModel: setClaudeSDKSessionModel,
 };
 
 // Export public API
@@ -2275,6 +2311,7 @@ export {
   queryClaudeSDK,
   abortClaudeSDKSession,
   steerClaudeSDKSession,
+  setClaudeSDKSessionModel,
   listClaudeSDKBackgroundWork,
   stopClaudeSDKTask,
   isClaudeSDKSessionActive,

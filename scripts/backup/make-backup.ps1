@@ -75,6 +75,8 @@ CC 桌面端 备用包（Claude Code CLI 锁定 __CLI_VERSION__）
   2. 双击 restore-cc-backup.cmd
      它把 CLAUDE_CLI_PATH 指到本包里的 CLI、关掉这一份 CLI 的自动更新，再启动桌面端。
      日常用的全局 CLI 不受影响 —— 它继续自动更新。
+     注意：备用模式下别在设置页点「更新 CLI」按钮 ——
+     那会跑「包内 claude.exe update」把锁定版升掉，失去行为固定的意义。
 
 为什么锁版本
   桌面端的模型路由靠 CLI 读我们的 settings（env 里带端点）。

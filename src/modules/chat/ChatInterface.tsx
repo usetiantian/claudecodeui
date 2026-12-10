@@ -186,6 +186,7 @@ function ChatInterface({
     selectedProject,
     newSessionTrigger,
     currentSessionId,
+    sendMessage,
   });
 
   // Brand-new conversation: the composer allocated a stable session id via

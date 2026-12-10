@@ -112,6 +112,12 @@ export function createProviderRuntimeService(
       return Boolean(await runtime.steer?.(sessionId, command, options));
     },
 
+    async setModel(providerName: LLMProvider, sessionId: string, model: string): Promise<boolean> {
+      // A runtime whose CLI cannot swap model mid-session has nothing to switch.
+      const { runtime } = dependencies.resolveProvider(providerName);
+      return Boolean(await runtime.setModel?.(sessionId, model));
+    },
+
     hasBackgroundWork(sessionId: string): boolean {
       return dependencies.listProviders().some((provider) =>
         (provider.runtime.listBackgroundWork?.() ?? []).some((entry) => entry.sessionId === sessionId));

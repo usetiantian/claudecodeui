@@ -140,7 +140,9 @@ const userTexts = (sent: NormalizedMessage[]) => sent.filter((message) => messag
 
 test('the run asks the CLI to echo what it reads from stdin', async () => {
   await withRun(async ({ script }) => {
-    assert.deepEqual(script.options()?.extraArgs, { 'replay-user-messages': null });
+    // The flag itself is what this is about; the runtime also passes the
+    // settings payload that carries the endpoint and the model.
+    assert.equal(script.options()?.extraArgs?.['replay-user-messages'], null);
     script.emit(init());
     script.emit(result());
   });

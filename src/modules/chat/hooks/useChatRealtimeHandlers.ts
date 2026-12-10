@@ -197,6 +197,11 @@ export function useChatRealtimeHandlers({
             onSteerOutcome?.(sid, msg.messageId, 'refused');
             return;
           }
+          // A model picked while no process was live: the pick is stored and
+          // applies from the next turn, which is what the user asked for.
+          if (msg.code === 'SET_MODEL_UNAVAILABLE') {
+            return;
+          }
           console.error('[Chat] Protocol error:', msg.code, msg.error);
           // The ✕ on a task whose end never reached this client (its process
           // went away, say): settle its card and chip instead of reporting a

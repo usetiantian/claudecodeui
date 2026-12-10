@@ -146,7 +146,8 @@ const CLAUDE_PINNED_MODEL_OPTIONS: ProviderModelOption[] = [
 
 export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
   OPTIONS: [
-    // ── 张凯的自定义端点（智谱 anthropic 兼容）实测可用模型，热切换用 ──
+    // ── 张凯的自定义端点（anthropic 兼容）实测可用模型，热切换用 ──
+    // 主力 MiniMax，备用 DeepSeek。智谱不用了，条目已删（路由还留着，想用可加回来）。
     {
       value: 'MiniMax-M4',
       label: 'MiniMax M4（最强旗舰）',
@@ -166,36 +167,6 @@ export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
       value: 'deepseek-flash',
       label: 'DeepSeek V4.1-Flash（快+视觉）',
       description: '自动路由到 DeepSeek 官方端点。1M 上下文、支持图片。',
-    },
-    {
-      value: 'glm-5.4',
-      label: 'GLM-5.4（最新旗舰）',
-      description: '智谱 2026-12 最新旗舰。',
-    },
-    {
-      value: 'glm-5.3',
-      label: 'GLM-5.3（主力）',
-      description: '日常主力，当前默认。',
-    },
-    {
-      value: 'glm-5.3-flash',
-      label: 'GLM-5.3 Flash（快）',
-      description: '轻快，适合日常短对话。',
-    },
-    {
-      value: 'glm-5.3-flashx',
-      label: 'GLM-5.3 FlashX',
-      description: '超快档。',
-    },
-    {
-      value: 'glm-5.2',
-      label: 'GLM-5.2',
-      description: '上一代旗舰。',
-    },
-    {
-      value: 'glm-5-turbo',
-      label: 'GLM-5 Turbo（省钱）',
-      description: '便宜量大。',
     },
     {
       value: 'default',
@@ -350,7 +321,9 @@ export const CLAUDE_PREDEFINED_MODELS: ProviderModelsDefinition = {
       description: model.description || '',
     })),
   ],
-  DEFAULT: 'default',
+  // 桌面端固定这一个（2026-12-10 张凯定：不做模型热切换）。
+  // 路由表里 DeepSeek / 智谱仍在，key 也在 —— 留给故障备用，不是给人手动切。
+  DEFAULT: 'MiniMax-M3.1-Flash[1m]',
 };
 
 export const findClaudeModelOption = (model: string | undefined | null): ProviderModelOption | null => {

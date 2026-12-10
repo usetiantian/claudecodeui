@@ -943,6 +943,12 @@ export type ProviderRuntimeContext = {
   createQuery?: (input: { prompt: AsyncIterable<unknown>; options: AnyRecord }) => AsyncIterable<unknown> & {
     interrupt(): Promise<unknown>;
     stopTask?(taskId: string): Promise<void>;
+    /**
+     * Swaps the model of the running session (the SDK's `set_model` control
+     * request). Optional: the real SDK's Query has it, a scripted test
+     * stand-in need not.
+     */
+    setModel?(model: string): Promise<void>;
   };
 };
 
